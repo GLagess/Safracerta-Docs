@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tecnologias — Safra Certa</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <main>
+    <header class="capa">
+      <h1>Tecnologias Utilizadas</h1>
+      <p class="subtitle">Documentação Técnica — Safra Certa</p>
+      <div class="meta">Documento 05.3 · Versão 1.0</div>
+    </header>
+
+    <h2>1. Visão geral</h2>
+    <p>
+      O Safra Certa adota um stack maduro, gratuito e amplamente conhecido pelo
+      mercado, equilibrando produtividade no desenvolvimento e estabilidade em
+      produção. Esta página lista toda a stack com as versões adotadas no MVP.
+    </p>
+
+    <h2>2. Backend</h2>
+    <table>
+      <thead>
+        <tr><th>Categoria</th><th>Tecnologia</th><th>Versão</th><th>Por que</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Linguagem</td><td>Java</td><td>17 (LTS)</td><td>Suporte longo, recordes para DTOs, performance.</td></tr>
+        <tr><td>Framework</td><td>Spring Boot</td><td>3.5.14</td><td>Ecossistema completo, convenção sobre configuração.</td></tr>
+        <tr><td>Persistência</td><td>Spring Data JPA + Hibernate</td><td>3.5.x</td><td>Repositórios prontos, JPQL para queries complexas.</td></tr>
+        <tr><td>Banco</td><td>MySQL</td><td>8.x</td><td>Maduro, gratuito, suportado pelo cliente piloto.</td></tr>
+        <tr><td>Segurança</td><td>Spring Security</td><td>3.5.x</td><td>Filtro JWT, política de CORS, integração nativa com Spring Boot.</td></tr>
+        <tr><td>JWT</td><td>JJWT</td><td>0.12.6</td><td>Geração e validação de tokens HS256.</td></tr>
+        <tr><td>Validação</td><td>Bean Validation (Jakarta)</td><td>3.x</td><td>Anotações declarativas (<code>@NotNull</code>, <code>@Size</code> etc.) nos DTOs.</td></tr>
+        <tr><td>Documentação API</td><td>springdoc-openapi</td><td>2.8.5</td><td>Swagger UI gerada automaticamente a partir dos controllers.</td></tr>
+        <tr><td>Driver MySQL</td><td>mysql-connector-j</td><td>(default Spring Boot 3.5)</td><td>Conector oficial mantido pela Oracle.</td></tr>
+        <tr><td>Build</td><td>Maven (wrapper)</td><td>3.9.x via <code>mvnw</code></td><td>Não exige instalação global; reprodutível.</td></tr>
+        <tr><td>Testes</td><td>JUnit 5 + spring-boot-starter-test</td><td>5.x</td><td>Padrão da plataforma, com Mockito e AssertJ embutidos.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Frontend</h2>
+    <table>
+      <thead>
+        <tr><th>Categoria</th><th>Tecnologia</th><th>Versão</th><th>Por que</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Framework</td><td>Angular</td><td>20.2</td><td>SPA tipada, com router, forms e HttpClient nativos.</td></tr>
+        <tr><td>Linguagem</td><td>TypeScript</td><td>5.8</td><td>Tipagem estática, melhor refatoração e tooling.</td></tr>
+        <tr><td>Reatividade</td><td>RxJS</td><td>7.8</td><td>Operadores (<code>forkJoin</code>, <code>catchError</code>) e <code>BehaviorSubject</code>.</td></tr>
+        <tr><td>Estilo</td><td>Tailwind CSS</td><td>3.4</td><td>Design system enxuto, utilitários compostos.</td></tr>
+        <tr><td>CLI / Build</td><td>Angular CLI + esbuild</td><td>20.2</td><td>Bundling rápido, geração de SPA otimizada.</td></tr>
+        <tr><td>Testes</td><td>Karma + Jasmine</td><td>6.4 / 5.1</td><td>Padrão do Angular para testes unitários.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Infraestrutura de desenvolvimento</h2>
+    <table>
+      <thead>
+        <tr><th>Categoria</th><th>Tecnologia</th><th>Uso</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Versionamento</td><td>Git + GitHub</td><td>3 repositórios: backend, frontend, docs.</td></tr>
+        <tr><td>IDE recomendada</td><td>Cursor / VS Code (frontend) e IntelliJ (backend)</td><td>Suporte completo a Java e TypeScript.</td></tr>
+        <tr><td>Banco local</td><td>MySQL 8 + MySQL Workbench</td><td>Aplicação manual das migrações.</td></tr>
+        <tr><td>Cliente HTTP</td><td>Swagger UI / Insomnia</td><td>Testes manuais da API.</td></tr>
+        <tr><td>Navegador alvo</td><td>Chrome / Edge / Firefox</td><td>Chrome/Edge recomendados para "Salvar como PDF" das docs.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. Bibliotecas auxiliares relevantes</h2>
+    <ul>
+      <li><strong>BCrypt</strong> (via Spring Security): hash de senhas dos usuários.</li>
+      <li><strong>HikariCP</strong>: pool de conexões padrão do Spring Boot.</li>
+      <li><strong>Jackson</strong>: serialização JSON com suporte a <code>java.time</code>.</li>
+      <li><strong>autoprefixer / postcss</strong>: compilação dos utilitários Tailwind.</li>
+      <li><strong>Mermaid (CDN)</strong>: renderização dos diagramas nas páginas HTML
+        desta documentação.</li>
+    </ul>
+
+    <h2>6. Compatibilidade</h2>
+    <table>
+      <thead><tr><th>Componente</th><th>Versão mínima testada</th></tr></thead>
+      <tbody>
+        <tr><td>Java</td><td>17.0.13</td></tr>
+        <tr><td>Node.js</td><td>20.18.0</td></tr>
+        <tr><td>npm</td><td>10.x</td></tr>
+        <tr><td>MySQL</td><td>8.0.36</td></tr>
+        <tr><td>Chrome</td><td>120+</td></tr>
+        <tr><td>Edge</td><td>120+</td></tr>
+      </tbody>
+    </table>
+
+    <h2>7. Próximas adições previstas (pós-MVP)</h2>
+    <ul>
+      <li>CI no GitHub Actions: build + testes em cada push (já há scripts prontos).</li>
+      <li>Migração SQL gerenciada por Flyway, com prefixo <code>V&lt;n&gt;__</code>.</li>
+      <li>Containerização (Dockerfile multi-stage para backend e frontend; <code>docker-compose</code> para subir banco + API + SPA).</li>
+      <li>Observabilidade: Spring Boot Actuator + integração com OpenTelemetry.</li>
+    </ul>
+
+    <footer>
+      Safra Certa © 2026 · Documentação técnica — Tecnologias.
+    </footer>
+  </main>
+  <script src="../assets/print.js" defer></script>
+</body>
+</html>

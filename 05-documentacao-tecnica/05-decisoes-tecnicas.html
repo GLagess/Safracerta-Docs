@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decisões Técnicas — Safra Certa</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <main>
+    <header class="capa">
+      <h1>Decisões Técnicas</h1>
+      <p class="subtitle">Documentação Técnica — Safra Certa</p>
+      <div class="meta">Documento 05.4 · Versão 1.0</div>
+    </header>
+
+    <p>
+      Este documento registra as principais decisões de design tomadas durante o
+      desenvolvimento do MVP, junto às justificativas que motivaram cada escolha. O
+      objetivo é tornar transparente <em>por que</em> o sistema é como é, e servir de
+      referência caso futuras manutenções/evoluções precisem revisitar essas decisões.
+    </p>
+
+    <h2>1. Stack Java/Angular</h2>
+    <p>
+      Decisão tomada em função da familiaridade da equipe com ambas as tecnologias e
+      da maturidade dos ecossistemas. Spring Boot acelera a construção de APIs REST
+      com segurança, persistência e documentação automática; Angular oferece um
+      framework opinativo para SPAs, com router, forms e HttpClient nativos. Para um
+      MVP de prazo curto, evita-se a "fadiga de escolha" típica de stacks JavaScript
+      mais flexíveis.
+    </p>
+
+    <h2>2. Autenticação JWT stateless</h2>
+    <p>
+      Opção por <strong>JWT assinado em HS256 (HMAC)</strong>, armazenado em
+      <code>localStorage</code> no frontend e enviado no header
+      <code>Authorization: Bearer ...</code> em cada requisição. O backend não mantém
+      sessão; cada chamada é independente. Vantagens: simplicidade, escala horizontal
+      (não precisa replicar sessões entre instâncias), facilidade de testar pelo
+      Swagger. Limitação conhecida: revogação requer expiração curta ou lista de
+      tokens revogados (não implementada no MVP por ser uso restrito).
+    </p>
+
+    <h2 id="migracoes-manuais">3. Migrações SQL versionadas manualmente</h2>
+    <p>
+      Optou-se por manter scripts numerados em <code>db/schema/</code> e executá-los
+      manualmente, em vez de adotar <strong>Flyway</strong> ou <strong>Liquibase</strong>.
+      Motivos:
+    </p>
+    <ul>
+      <li>O MVP roda em um único ambiente; reaplicar migrações em CI/CD ainda não é necessário.</li>
+      <li>Mantém a curva de aprendizado mais baixa para o cliente piloto, que prefere abrir o Workbench.</li>
+      <li>Permite trabalhar offline e ler cada migração como um SQL simples, sem traduzir notação.</li>
+    </ul>
+    <p>
+      <strong>Pós-MVP:</strong> a primeira adição planejada é migrar para Flyway,
+      renomeando os arquivos com prefixo <code>V&lt;n&gt;__</code>.
+    </p>
+
+    <h2>4. Soft-delete com justificativa em Safra e Transação Financeira</h2>
+    <p>
+      Recursos sensíveis (sob auditoria ou cobertura financeira) não são apagados
+      fisicamente. A exclusão exige que o usuário preencha uma justificativa textual
+      (≥ 5 caracteres) e marca <code>excluido = true</code>, gravando também
+      <code>excluido_por_id</code> e <code>excluido_em</code>. Todas as queries de
+      leitura filtram <code>excluido = false</code>.
+    </p>
+    <p>
+      Justificativa: o cliente piloto exigiu rastreabilidade — "quem apagou, quando e
+      por quê". Resposta natural: soft-delete + coluna de motivo, sem precisar de uma
+      tabela de auditoria separada para o MVP.
+    </p>
+
+    <h2>5. DTOs como <code>record</code> imutáveis</h2>
+    <p>
+      Todos os DTOs (Request e Response) são <code>java.lang.Record</code>. Vantagens:
+      imutabilidade, geração automática de <code>equals</code>/<code>hashCode</code>/<code>toString</code>,
+      ausência de boilerplate (sem getters/setters, sem Lombok). Combinam bem com
+      Jackson (configurado para mapear via nome de parâmetro, exigindo
+      <code>maven-compiler-plugin</code> com <code>&lt;parameters&gt;true&lt;/parameters&gt;</code>).
+    </p>
+
+    <h2>6. Resumo financeiro calculado em memória</h2>
+    <p>
+      O endpoint <code>GET /transacoes-financeiras/resumo</code> originalmente usava
+      <code>SUM(CASE WHEN tipo = 'RECEITA' THEN valor ELSE 0 END)</code> via JPQL.
+      Encontramos um bug recorrente do Hibernate em que o resultado vinha como
+      <code>BigDecimal.ZERO</code> apesar de existirem registros (problema documentado
+      em várias issues da comunidade quando se mistura <code>SUM</code> agregando
+      tipos <code>DECIMAL</code> com <code>CASE</code>).
+    </p>
+    <p>
+      Decisão: o service agora chama <code>filtrar(...)</code> para buscar a lista
+      filtrada e faz a agregação <strong>em memória Java</strong> (loop somando
+      RECEITA e DESPESA e contando por status). Vantagens:
+    </p>
+    <ul>
+      <li>Resultado determinístico, sem depender da tradução SQL do Hibernate.</li>
+      <li>Reaproveita o mesmo filtro usado pela listagem (DRY).</li>
+      <li>Adiciona contagens por status sem múltiplas queries.</li>
+    </ul>
+    <p>
+      <strong>Trade-off:</strong> performance pior se o volume crescer muito. Para o
+      MVP (poucas centenas de lançamentos/mês), é irrelevante; pós-MVP avaliar
+      materialized view ou query nativa.
+    </p>
+
+    <h2>7. Tailwind CSS no frontend</h2>
+    <p>
+      Adoção de Tailwind para acelerar o design responsivo. Em vez de manter um
+      CSS proprietário, usa-se utilitários compostos (<code>flex</code>,
+      <code>grid</code>, <code>text-emerald-700</code>) no template. Resultado: telas
+      consistentes, sem precisar nomear toda variação de estilo, e CSS final enxuto
+      (Tailwind faz tree-shaking).
+    </p>
+
+    <h2>8. <code>springdoc</code> para documentar a API</h2>
+    <p>
+      Em vez de manter uma planilha de endpoints, o backend usa
+      <code>springdoc-openapi-starter-webmvc-ui</code>. A documentação OpenAPI é
+      gerada automaticamente a partir das anotações de Spring, e o Swagger UI fica
+      em <code>/api/swagger-ui.html</code>. Isso facilita testes manuais e dá uma
+      "fonte da verdade" para o frontend.
+    </p>
+
+    <h2>9. Rotas de exclusão com regex <code>{id:\d+}</code></h2>
+    <p>
+      Em <code>TransacaoFinanceiraController</code>, o caminho do método de exclusão
+      é <code>@DeleteMapping("/{id:\\d+}")</code>. Sem isso, o Spring MVC tenta casar
+      a URL <code>/transacoes-financeiras/resumo</code> contra o handler
+      <code>/{id}</code>, falhando ao converter <em>"resumo"</em> para <code>Long</code>
+      e devolvendo 400 antes mesmo de tentar o handler correto. Restringir o pattern
+      do path variable a um número resolve o ambíguo de rotas.
+    </p>
+
+    <h2>10. <code>forkJoin</code> no frontend para evitar race conditions</h2>
+    <p>
+      A tela do Financeiro precisa de duas chamadas em paralelo (lista de
+      lançamentos + resumo agregado). Usar dois <code>subscribe()</code> independentes
+      gera uma race condition: se o resumo falhar e o cálculo local for executado
+      antes da lista chegar, os cards mostram zero. A solução foi usar
+      <code>forkJoin</code> + <code>catchError</code> para garantir que ambos
+      cheguem antes de atualizar o componente.
+    </p>
+
+    <h2>11. Validação cruzada de datas no formulário de Safra/Financeiro</h2>
+    <p>
+      Algumas regras só fazem sentido entre campos (ex.: <code>dataColheita ≥
+      dataPlantio</code>, ou se <code>status = 'PAGO'</code> então
+      <code>dataPagamento</code> é obrigatória). Essas validações cruzadas vivem no
+      próprio componente (não no <code>FormGroup</code> nativo) porque o projeto usa
+      template-driven forms. O backend revalida via Bean Validation customizada quando
+      cabível.
+    </p>
+
+    <h2>12. Liberação de <code>/error</code> no Spring Security</h2>
+    <p>
+      Sem essa exceção, qualquer 404/500 que o Spring rotearia para
+      <code>/error</code> sofre um segundo filtro e vira <strong>401</strong>,
+      confundindo o frontend (que então faz logout). Adicionar <code>/error</code> ao
+      <code>permitAll()</code> mantém os códigos corretos e preserva a UX da SPA.
+    </p>
+
+    <h2>13. Documentação como HTML standalone com botão "Salvar como PDF"</h2>
+    <p>
+      Em vez de gerar PDFs estáticos ou usar Marp, optou-se por HTMLs autocontidos
+      com regras <code>@media print</code>. O usuário abre no Chrome/Edge, clica em
+      "Salvar como PDF" e o navegador entrega o PDF final, com layout A4 e margens
+      pré-configuradas. Vantagens: facilidade de manutenção (texto puro), zero
+      pipeline de build, e o conteúdo continua interativo no navegador (links,
+      diagramas Mermaid).
+    </p>
+
+    <footer>
+      Safra Certa © 2026 · Documentação técnica — Decisões Técnicas.
+    </footer>
+  </main>
+  <script src="../assets/print.js" defer></script>
+</body>
+</html>

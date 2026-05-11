@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Código-fonte do MVP — Safra Certa</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <main>
+    <header class="capa">
+      <h1>Código-fonte do MVP</h1>
+      <p class="subtitle">Como obter, compilar e executar o Safra Certa</p>
+      <div class="meta">Documento 01 · Versão 1.0</div>
+    </header>
+
+    <h2>1. Repositórios</h2>
+
+    <table>
+      <thead>
+        <tr><th>Repositório</th><th>Descrição</th><th>Tag MVP</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://github.com/guibbsss/SafraCerta-Backend">SafraCerta-Backend</a></td>
+          <td>API REST em Spring Boot 3.5 / Java 17.</td>
+          <td><code>v1.0-mvp</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/guibbsss/SafraCerta-frontend">SafraCerta-frontend</a></td>
+          <td>SPA em Angular 20.</td>
+          <td><code>v1.0-mvp</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/guibbsss/SafraCerta-docs">SafraCerta-docs</a></td>
+          <td>Documentação de entrega (este pacote).</td>
+          <td><code>v1.0-mvp</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. Pré-requisitos</h2>
+
+    <table>
+      <thead><tr><th>Software</th><th>Versão</th><th>Verificação</th></tr></thead>
+      <tbody>
+        <tr><td>Java JDK</td><td>17 (Temurin)</td><td><code>java -version</code></td></tr>
+        <tr><td>Node.js</td><td>20.x</td><td><code>node --version</code></td></tr>
+        <tr><td>npm</td><td>10.x</td><td><code>npm --version</code></td></tr>
+        <tr><td>MySQL</td><td>8.x</td><td><code>mysql --version</code></td></tr>
+        <tr><td>Git</td><td>2.x</td><td><code>git --version</code></td></tr>
+        <tr><td>Chrome ou Edge</td><td>120+</td><td>—</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Clonar os repositórios</h2>
+
+    <pre><code>git clone https://github.com/guibbsss/SafraCerta-Backend.git
+git clone https://github.com/guibbsss/SafraCerta-frontend.git
+git clone https://github.com/guibbsss/SafraCerta-docs.git</code></pre>
+
+    <p>
+      Para garantir a versão do MVP em todos os 3 repos:
+    </p>
+
+    <pre><code>cd SafraCerta-Backend && git checkout v1.0-mvp && cd ..
+cd SafraCerta-frontend && git checkout v1.0-mvp && cd ..
+cd SafraCerta-docs && git checkout v1.0-mvp && cd ..</code></pre>
+
+    <h2>4. Preparar o banco de dados (MySQL)</h2>
+
+    <ol>
+      <li>Crie a base local: <code>CREATE DATABASE safracerta;</code></li>
+      <li>Garanta um usuário com permissão (no <code>application.yml</code>, o padrão é <code>root</code>).</li>
+      <li>Execute, em ordem, todos os scripts SQL em
+        <code>SafraCerta-Backend/db/schema/</code>:</li>
+    </ol>
+
+    <pre><code># PowerShell
+cd SafraCerta-Backend
+Get-ChildItem db\schema\*.sql | Sort-Object Name | ForEach-Object {
+  mysql -u root -p safracerta &lt; $_.FullName
+}</code></pre>
+
+    <p>
+      Em alternativa, abra cada arquivo no MySQL Workbench (na ordem: do
+      <code>00_create_database.sql</code> ao <code>25_movimentacao_estoque_safra.sql</code>) e clique em <em>Execute</em>.
+    </p>
+
+    <h2>5. Subir o backend</h2>
+
+    <pre><code>cd SafraCerta-Backend
+
+# Windows
+.\mvnw.cmd spring-boot:run
+
+# Linux/macOS
+./mvnw spring-boot:run</code></pre>
+
+    <p>
+      A aplicação fica disponível em:
+    </p>
+
+    <table>
+      <thead><tr><th>Serviço</th><th>Endereço</th></tr></thead>
+      <tbody>
+        <tr><td>API REST</td><td><code>http://localhost:8080/api</code></td></tr>
+        <tr><td>Swagger UI</td><td><code>http://localhost:8080/api/swagger-ui.html</code></td></tr>
+        <tr><td>OpenAPI JSON</td><td><code>http://localhost:8080/api/v3/api-docs</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box warn">
+      <strong>Variáveis de ambiente</strong>
+      A senha do MySQL e o segredo do JWT têm defaults para desenvolvimento. Em
+      produção, exporte:
+      <code>SPRING_DATASOURCE_PASSWORD</code> e <code>JWT_SECRET</code> antes de
+      executar.
+    </div>
+
+    <h2>6. Subir o frontend</h2>
+
+    <pre><code>cd SafraCerta-frontend
+npm install
+npm start</code></pre>
+
+    <p>
+      A SPA fica disponível em <strong>http://localhost:4200</strong>. Ela já está
+      configurada para falar com a API em <code>http://localhost:8080/api</code>.
+    </p>
+
+    <h2>7. Verificação rápida (smoke test)</h2>
+
+    <ol>
+      <li>Abra <code>http://localhost:4200</code>.</li>
+      <li>Clique em "Cadastrar", preencha os dados e use o código da fazenda demo
+        criada pelos seeds.</li>
+      <li>Faça login com um usuário ativo (peça ativação no banco se necessário).</li>
+      <li>Acesse o módulo <strong>Financeiro</strong> e crie 1 receita e 1 despesa.</li>
+      <li>Confirme que os cards no topo refletem os valores e que o
+        <strong>Dashboard</strong> também atualizou.</li>
+    </ol>
+
+    <h2>8. Rodar os testes</h2>
+
+    <p><strong>Backend</strong> (JUnit + Mockito, 15 testes):</p>
+    <pre><code>cd SafraCerta-Backend
+.\mvnw.cmd test</code></pre>
+
+    <p><strong>Frontend</strong> (Jasmine + Karma, 10 testes):</p>
+    <pre><code>cd SafraCerta-frontend
+npm test -- --watch=false --browsers=ChromeHeadless</code></pre>
+
+    <p>
+      Saídas completas no
+      <a href="../02-testes/02-relatorio-de-testes.html">relatório de testes</a>
+      e em <code>02-testes/evidencias/</code>.
+    </p>
+
+    <h2>9. Estrutura geral do projeto</h2>
+
+    <pre><code>SafraCerta-Backend/
+├── db/schema/         (25 migrações SQL versionadas)
+├── src/main/java/com/safracerta/
+│   ├── config/security/
+│   └── modules/      (auth, user, perfil, fazenda, talhao, safra, atividadeagricola, insumo, movimentacaoestoque, transacaofinanceira, ...)
+├── src/main/resources/application.yml
+├── src/test/java/...  (testes JUnit)
+└── pom.xml
+
+SafraCerta-frontend/
+├── src/app/
+│   ├── components/   (auth, layout, fazenda, talhao, safra, atividade, estoque, financeiro, dashboard, administracao)
+│   ├── services/     (1 por módulo)
+│   ├── models/
+│   ├── guards/
+│   └── app.routes.ts
+├── src/environments/
+└── angular.json
+
+SafraCerta-docs/      (este pacote de entrega)</code></pre>
+
+    <h2>10. Versionamento</h2>
+
+    <ul>
+      <li>Branch principal: <code>main</code> em ambos os repos de código.</li>
+      <li>Tag de entrega do MVP: <code>v1.0-mvp</code>.</li>
+      <li>Commits seguem o padrão prefixado por <code>feat: …</code>, <code>fix: …</code>, <code>docs: …</code>.</li>
+    </ul>
+
+    <footer>
+      Safra Certa © 2026 · Pacote de Entrega — Código-fonte do MVP.
+    </footer>
+  </main>
+  <script src="../assets/print.js" defer></script>
+</body>
+</html>

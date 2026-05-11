@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arquitetura — Safra Certa</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+      }
+    });
+  </script>
+</head>
+<body>
+  <main>
+    <header class="capa">
+      <h1>Arquitetura do Sistema</h1>
+      <p class="subtitle">Documentação Técnica — Safra Certa</p>
+      <div class="meta">Documento 05.1 · Versão 1.0</div>
+    </header>
+
+    <h2>1. Visão geral</h2>
+    <p>
+      O <strong>Safra Certa</strong> é um sistema web de gestão rural composto por
+      três artefatos:
+    </p>
+    <ul>
+      <li><strong>SafraCerta-frontend</strong>: SPA Angular 20, executada no navegador do usuário.</li>
+      <li><strong>SafraCerta-Backend</strong>: API REST stateless em Spring Boot 3.5 (Java 17), publicada em <code>:8080/api</code>.</li>
+      <li><strong>MySQL 8</strong>: banco de dados relacional com migrações SQL versionadas.</li>
+    </ul>
+    <p>
+      A comunicação entre SPA e API é feita via HTTPS/HTTP com autenticação JWT
+      (Bearer Token). A documentação interativa da API é gerada automaticamente pelo
+      <em>springdoc-openapi</em> e exposta em
+      <code>/api/swagger-ui.html</code>.
+    </p>
+
+    <h2>2. Diagrama de alto nível</h2>
+    <div class="mermaid">
+flowchart LR
+  U[Usuário no navegador] -->|HTTPS| FE["Angular SPA<br/>:4200"]
+  FE -->|REST + JWT| BE["Spring Boot API<br/>:8080/api"]
+  BE --> DB[("MySQL 8<br/>safracerta")]
+  BE -->|OpenAPI| SW[/Swagger UI/]
+
+  subgraph Camadas do Backend
+    direction TB
+    Ctl[Controllers @RestController]
+    Svc[Services @Service]
+    Rep[Repositories @Repository]
+    Ent[Entidades JPA]
+    Sec[JwtAuthenticationFilter]
+    Ctl --> Svc --> Rep --> Ent
+    Sec -.protege.-&gt; Ctl
+  end
+    </div>
+
+    <h2>3. Camadas do backend</h2>
+
+    <table>
+      <thead>
+        <tr><th>Camada</th><th>Responsabilidade</th><th>Exemplo</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Controller</strong> (<code>@RestController</code>)</td>
+          <td>Receber requisição HTTP, validar payload (<code>@Valid</code>), delegar para o service e devolver o DTO de resposta.</td>
+          <td><code>TransacaoFinanceiraController</code></td>
+        </tr>
+        <tr>
+          <td><strong>Service</strong> (<code>@Service</code>)</td>
+          <td>Regra de negócio, orquestração de repositórios, validações cruzadas, soft-delete.</td>
+          <td><code>SafraService.excluir(id, justificativa, userId)</code></td>
+        </tr>
+        <tr>
+          <td><strong>Repository</strong> (<code>JpaRepository</code>)</td>
+          <td>Acesso a dados via Spring Data JPA, com queries JPQL customizadas quando necessário.</td>
+          <td><code>TransacaoFinanceiraRepository.filtrar(...)</code></td>
+        </tr>
+        <tr>
+          <td><strong>Entity</strong> (<code>@Entity</code>)</td>
+          <td>Mapeamento ORM da tabela MySQL.</td>
+          <td><code>TransacaoFinanceira</code></td>
+        </tr>
+        <tr>
+          <td><strong>DTO</strong> (<code>record</code>)</td>
+          <td>Objetos imutáveis para entrada/saída da API, com Bean Validation.</td>
+          <td><code>TransacaoFinanceiraResponseDto</code></td>
+        </tr>
+        <tr>
+          <td><strong>Security</strong></td>
+          <td>Filtro JWT, exception handler, política CORS, lista de rotas públicas.</td>
+          <td><code>JwtAuthenticationFilter</code>, <code>SecurityConfig</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Fluxo de autenticação</h2>
+    <div class="mermaid">
+sequenceDiagram
+  participant U as Usuário
+  participant FE as Angular SPA
+  participant BE as Spring Boot
+  participant DB as MySQL
+  U->>FE: Email + senha (form)
+  FE->>BE: POST /api/auth/login
+  BE->>DB: SELECT * FROM usuario WHERE email = ?
+  DB-->>BE: hash da senha + perfil
+  BE-->>BE: BCrypt.matches(senha, hash)
+  BE-->>FE: { token: "eyJ...", user: {...} }
+  FE-->>FE: localStorage.setItem('safracerta_token', token)
+  Note over FE,BE: Requisições seguintes
+  FE->>BE: GET /api/safras<br/>Authorization: Bearer eyJ...
+  BE-->>BE: JwtAuthenticationFilter valida token
+  BE->>DB: SELECT s.* FROM safra s WHERE s.excluido = 0
+  DB-->>BE: lista de safras
+  BE-->>FE: 200 OK + JSON
+    </div>
+
+    <h2>5. Camadas do frontend</h2>
+    <table>
+      <thead><tr><th>Camada</th><th>Responsabilidade</th></tr></thead>
+      <tbody>
+        <tr><td>Components</td><td>Telas e formulários (login, dashboard, lista de safras, financeiro etc.).</td></tr>
+        <tr><td>Services</td><td>HTTP client tipado, um por módulo de negócio.</td></tr>
+        <tr><td>Models</td><td>Interfaces TypeScript alinhadas aos DTOs do backend.</td></tr>
+        <tr><td>Guards</td><td><code>authGuard</code> (sessão) e <code>permissaoGuard</code> (permissão por rota).</td></tr>
+        <tr><td>Interceptors</td><td><code>auth.interceptor</code> injeta o header <code>Authorization</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>6. Soft-delete e rastreabilidade</h2>
+    <p>
+      Recursos sensíveis (<strong>Safra</strong> e <strong>Transação Financeira</strong>)
+      não são apagados fisicamente. A operação de exclusão marca o registro como
+      <code>excluido = true</code> e grava:
+    </p>
+    <ul>
+      <li><code>excluido_por_id</code> — FK para <code>usuario.id</code> que disparou a exclusão.</li>
+      <li><code>justificativa_exclusao</code> — texto obrigatório (mínimo 5 caracteres).</li>
+      <li><code>excluido_em</code> — timestamp da operação.</li>
+    </ul>
+    <p>
+      Todas as queries de leitura filtram por <code>excluido = false</code>, garantindo
+      que os dados continuem disponíveis para auditoria sem poluir a interface.
+    </p>
+
+    <h2>7. Documentação automática da API</h2>
+    <p>
+      O backend usa <strong>springdoc-openapi</strong>. Após subir a aplicação, a
+      especificação OpenAPI 3 fica em <code>/api/v3/api-docs</code> e a UI interativa
+      em <code>/api/swagger-ui.html</code>. Isso permite que o frontend e times
+      externos explorem todos os endpoints sem ler o código-fonte.
+    </p>
+
+    <h2>8. Deploy local (referência rápida)</h2>
+    <pre><code># Backend
+cd SafraCerta-Backend
+.\mvnw.cmd spring-boot:run
+# em outro terminal
+cd SafraCerta-frontend
+npm install
+npm start</code></pre>
+    <p>
+      Acessar a SPA em <code>http://localhost:4200</code> e a API em
+      <code>http://localhost:8080/api</code>.
+    </p>
+
+    <footer>
+      Safra Certa © 2026 · Documentação técnica — Arquitetura.
+    </footer>
+  </main>
+  <script src="../assets/print.js" defer></script>
+</body>
+</html>

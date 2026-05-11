@@ -1,0 +1,20 @@
+# Sistemas operacionais
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# PDFs gerados localmente (cada usuário gera a partir do botão "Salvar como PDF")
+*.pdf
+
+# Logs temporários
+*.log
+
+# Pastas auxiliares geradas pelo navegador ao salvar páginas
+*_files/

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plano de Testes — Safra Certa</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <main>
+    <header class="capa">
+      <h1>Plano de Testes</h1>
+      <p class="subtitle">Pacote de Entrega do MVP — Safra Certa</p>
+      <div class="meta">Documento 02.1 · Versão 1.0</div>
+    </header>
+
+    <h2>1. Objetivo</h2>
+    <p>
+      Este documento define a estratégia de testes adotada para o MVP do
+      <strong>Safra Certa</strong>, descreve o escopo coberto, os tipos de teste
+      previstos, os critérios de aceitação e os casos de teste manuais e
+      automatizados. O foco é garantir que as funcionalidades priorizadas no
+      backlog operem conforme esperado e que os fluxos críticos (autenticação,
+      cadastro de safra, lançamento financeiro, soft-delete) estejam validados.
+    </p>
+
+    <h2>2. Escopo</h2>
+    <p>O plano cobre os seguintes módulos:</p>
+    <ul>
+      <li><strong>Autenticação</strong>: login, registro, ativação manual e expiração de token.</li>
+      <li><strong>Fazenda</strong>: cadastro, edição, listagem por usuário.</li>
+      <li><strong>Talhão</strong>: cadastro vinculado a uma fazenda, edição e validações.</li>
+      <li><strong>Safra</strong>: cadastro, edição, validação de datas e soft-delete com justificativa.</li>
+      <li><strong>Atividade Agrícola</strong>: cadastro e filtro por talhão.</li>
+      <li><strong>Estoque</strong>: cadastro de insumos, entradas, saídas com validação de saldo.</li>
+      <li><strong>Financeiro</strong>: criar receitas/despesas, filtros, cards de resumo, soft-delete.</li>
+      <li><strong>Dashboard</strong>: indicadores agregados.</li>
+      <li><strong>Permissões/Administração</strong>: bloqueio de usuário inativo, controle de perfil.</li>
+    </ul>
+
+    <h2>3. Estratégia</h2>
+    <ul>
+      <li>
+        <strong>Testes automatizados (backend)</strong>: 15 testes unitários com
+        JUnit 5 + Mockito cobrindo os serviços <code>AuthApplicationService</code>,
+        <code>SafraService</code> e <code>TransacaoFinanceiraService</code>.
+        Executados via <code>.\mvnw.cmd test</code>.
+      </li>
+      <li>
+        <strong>Testes automatizados (frontend)</strong>: ~10 testes Jasmine
+        cobrindo <code>AuthService</code> e <code>FinanceiroService</code>.
+        Executados via <code>npm test -- --watch=false --browsers=ChromeHeadless</code>.
+      </li>
+      <li>
+        <strong>Testes manuais</strong>: ~25 casos descritos abaixo, executados
+        em ambiente local com backend, frontend e MySQL rodando.
+        Evidências (prints e logs) ficam em
+        <code>02-testes/evidencias/</code>.
+      </li>
+    </ul>
+
+    <h2>4. Critérios de aceitação</h2>
+    <ul>
+      <li>Todos os testes automatizados devem passar (0 falhas, 0 erros).</li>
+      <li>Todos os casos manuais marcados como prioridade <span class="badge badge-error">ALTA</span> devem passar.</li>
+      <li>Casos de prioridade <span class="badge badge-warn">MÉDIA</span> podem ter no máximo 1 falha não-bloqueante, desde que documentada como melhoria pós-MVP.</li>
+      <li>O sistema deve manter integridade dos dados após operações de soft-delete.</li>
+    </ul>
+
+    <h2>5. Casos de teste manuais</h2>
+
+    <h3>5.1 Autenticação</h3>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Cenário</th><th>Pré-condições</th><th>Passos</th><th>Resultado Esperado</th><th>Prio.</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>AUTH-01</td>
+          <td>Login com credenciais válidas</td>
+          <td>Usuário cadastrado e ativo.</td>
+          <td>1. Acessar <code>/login</code>. 2. Informar email/senha. 3. Clicar em "Entrar".</td>
+          <td>Redirecionamento para <code>/home</code>, token armazenado no <code>localStorage</code>.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>AUTH-02</td>
+          <td>Login com senha errada</td>
+          <td>Usuário cadastrado.</td>
+          <td>1. Informar senha incorreta. 2. Clicar em "Entrar".</td>
+          <td>Mensagem "Credenciais inválidas", permanece em <code>/login</code>.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>AUTH-03</td>
+          <td>Auto-cadastro com email novo</td>
+          <td>Possuir código de fazenda válido.</td>
+          <td>1. Acessar <code>/cadastro</code>. 2. Preencher dados. 3. Submeter.</td>
+          <td>Mensagem "Cadastro recebido. Aguarde a liberação".</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>AUTH-04</td>
+          <td>Cadastro com email já existente</td>
+          <td>Email já cadastrado.</td>
+          <td>1. Tentar cadastrar com o mesmo email.</td>
+          <td>HTTP 409, mensagem "Email já cadastrado".</td>
+          <td><span class="badge badge-warn">MÉDIA</span></td>
+        </tr>
+        <tr>
+          <td>AUTH-05</td>
+          <td>Usuário inativo bloqueado no login</td>
+          <td>Conta cadastrada mas <code>ativo = false</code>.</td>
+          <td>1. Login com credenciais corretas.</td>
+          <td>HTTP 403, mensagem "Conta aguardando ativação".</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>5.2 Fazenda</h3>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Cenário</th><th>Pré-condições</th><th>Passos</th><th>Resultado Esperado</th><th>Prio.</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>FAZ-01</td>
+          <td>Cadastrar nova fazenda</td>
+          <td>Usuário logado com permissão.</td>
+          <td>1. Acessar <code>/fazendas</code>. 2. Clicar em "Nova". 3. Preencher nome, código, área. 4. Salvar.</td>
+          <td>Fazenda aparece na listagem.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>FAZ-02</td>
+          <td>Editar fazenda existente</td>
+          <td>Pelo menos 1 fazenda cadastrada.</td>
+          <td>1. Clicar em "Editar". 2. Alterar nome. 3. Salvar.</td>
+          <td>Nome atualizado na listagem.</td>
+          <td><span class="badge badge-warn">MÉDIA</span></td>
+        </tr>
+        <tr>
+          <td>FAZ-03</td>
+          <td>Listagem mostra apenas fazendas do usuário</td>
+          <td>Usuário associado a 1 fazenda.</td>
+          <td>1. Acessar <code>/fazendas</code>.</td>
+          <td>Apenas a fazenda associada aparece.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>5.3 Talhão</h3>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Cenário</th><th>Pré-condições</th><th>Passos</th><th>Resultado Esperado</th><th>Prio.</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>TAL-01</td>
+          <td>Cadastrar talhão vinculado a fazenda</td>
+          <td>Pelo menos 1 fazenda cadastrada.</td>
+          <td>1. Acessar <code>/talhoes</code>. 2. Selecionar fazenda. 3. Informar nome, área, cultura. 4. Salvar.</td>
+          <td>Talhão aparece na listagem com o nome da fazenda.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>TAL-02</td>
+          <td>Editar área e tipo de cultivo</td>
+          <td>Talhão cadastrado.</td>
+          <td>1. Clicar em "Editar". 2. Alterar área. 3. Salvar.</td>
+          <td>Valor atualizado e persistido após F5.</td>
+          <td><span class="badge badge-warn">MÉDIA</span></td>
+        </tr>
+        <tr>
+          <td>TAL-03</td>
+          <td>Validação: fazenda obrigatória</td>
+          <td>Sem fazenda selecionada.</td>
+          <td>1. Clicar em "Salvar" sem selecionar fazenda.</td>
+          <td>Botão desabilitado ou erro "Fazenda obrigatória".</td>
+          <td><span class="badge badge-warn">MÉDIA</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>5.4 Safra</h3>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Cenário</th><th>Pré-condições</th><th>Passos</th><th>Resultado Esperado</th><th>Prio.</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>SAF-01</td>
+          <td>Cadastrar nova safra</td>
+          <td>Talhão cadastrado.</td>
+          <td>1. Acessar <code>/safras</code>. 2. Preencher nome, talhão, cultura, status, data plantio. 3. Salvar.</td>
+          <td>Safra aparece na listagem.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>SAF-02</td>
+          <td>Validação data colheita ≥ plantio</td>
+          <td>Form aberto.</td>
+          <td>1. Informar data colheita anterior à plantio. 2. Tentar salvar.</td>
+          <td>Mensagem de erro de validação; botão desabilitado.</td>
+          <td><span class="badge badge-warn">MÉDIA</span></td>
+        </tr>
+        <tr>
+          <td>SAF-03</td>
+          <td>Soft-delete com justificativa curta (&lt; 5 chars)</td>
+          <td>Safra cadastrada.</td>
+          <td>1. Clicar em "Excluir". 2. Preencher justificativa "abc". 3. Confirmar.</td>
+          <td>Botão "Confirmar" desabilitado ou erro HTTP 400.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>SAF-04</td>
+          <td>Soft-delete válido remove da listagem</td>
+          <td>Safra cadastrada.</td>
+          <td>1. Excluir com justificativa válida (≥ 5 chars). 2. Recarregar lista.</td>
+          <td>Safra não aparece mais; registro continua no banco com <code>excluido=1</code>.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>5.5 Atividade Agrícola</h3>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Cenário</th><th>Pré-condições</th><th>Passos</th><th>Resultado Esperado</th><th>Prio.</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ATV-01</td>
+          <td>Cadastrar atividade vinculada a talhão</td>
+          <td>Talhão cadastrado.</td>
+          <td>1. Acessar <code>/atividades</code>. 2. Preencher talhão, tipo, data, descrição. 3. Salvar.</td>
+          <td>Atividade aparece na listagem com o nome do talhão.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>ATV-02</td>
+          <td>Filtro por talhão</td>
+          <td>≥ 2 talhões com atividades.</td>
+          <td>1. Selecionar talhão no filtro.</td>
+          <td>Lista filtra somente atividades do talhão selecionado.</td>
+          <td><span class="badge badge-warn">MÉDIA</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>5.6 Estoque</h3>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Cenário</th><th>Pré-condições</th><th>Passos</th><th>Resultado Esperado</th><th>Prio.</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>EST-01</td>
+          <td>Cadastrar novo insumo</td>
+          <td>Usuário logado.</td>
+          <td>1. Acessar <code>/estoque/atual</code>. 2. Cadastrar nome, tipo, unidade. 3. Salvar.</td>
+          <td>Insumo aparece com saldo inicial 0.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>EST-02</td>
+          <td>Entrada de estoque</td>
+          <td>Insumo cadastrado.</td>
+          <td>1. Acessar <code>/estoque/entradas</code>. 2. Selecionar insumo, quantidade, data. 3. Salvar.</td>
+          <td>Saldo do insumo é incrementado.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>EST-03</td>
+          <td>Saída de estoque maior que saldo</td>
+          <td>Insumo com saldo 10.</td>
+          <td>1. Tentar registrar saída de 50.</td>
+          <td>Mensagem de erro "Saldo insuficiente"; saída não é gravada.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>5.7 Financeiro</h3>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Cenário</th><th>Pré-condições</th><th>Passos</th><th>Resultado Esperado</th><th>Prio.</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>FIN-01</td>
+          <td>Criar receita</td>
+          <td>Fazenda cadastrada.</td>
+          <td>1. Acessar <code>/financeiro</code>. 2. Selecionar tipo "RECEITA". 3. Preencher demais campos. 4. Salvar.</td>
+          <td>Lançamento aparece na tabela; saldo aumenta.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>FIN-02</td>
+          <td>Criar despesa</td>
+          <td>Fazenda cadastrada.</td>
+          <td>1. Idem FIN-01, mas com tipo "DESPESA".</td>
+          <td>Saldo diminui; total de despesas aumenta.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>FIN-03</td>
+          <td>Cards refletem valores filtrados</td>
+          <td>≥ 1 receita e 1 despesa cadastradas.</td>
+          <td>1. Aplicar filtro de tipo "DESPESA".</td>
+          <td>Card "Total Despesas" mostra o valor; "Total Receitas" = 0.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+        <tr>
+          <td>FIN-04</td>
+          <td>Soft-delete com justificativa</td>
+          <td>Lançamento cadastrado.</td>
+          <td>1. Excluir com justificativa "Duplicado por engano".</td>
+          <td>Registro some da tabela; cards recalculam.</td>
+          <td><span class="badge badge-error">ALTA</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>5.8 Dashboard</h3>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Cenário</th><th>Pré-condições</th><th>Passos</th><th>Resultado Esperado</th><th>Prio.</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>DSH-01</td>
+          <td>Indicadores agregados conferem com financeiro</td>
+          <td>≥ 1 receita e 1 despesa.</td>
+          <td>1. Acessar <code>/dashboard</code>. 2. Comparar com <code>/financeiro</code>.</td>
+          <td>Totais batem.</td>
+          <td><span class="badge badge-warn">MÉDIA</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>5.9 Permissões</h3>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Cenário</th><th>Pré-condições</th><th>Passos</th><th>Resultado Esperado</th><th>Prio.</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>PRM-01</td>
+          <td>Usuário sem permissão não acessa rota</td>
+          <td>Usuário sem permissão <code>VER_FINANCEIRO</code>.</td>
+          <td>1. Tentar acessar <code>/financeiro</code> pela URL.</td>
+          <td>Redirecionamento para <code>/home</code>.</td>
+          <td><span class="badge badge-warn">MÉDIA</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>6. Casos automatizados (resumo)</h2>
+
+    <table>
+      <thead>
+        <tr><th>Camada</th><th>Arquivo</th><th>Testes</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Backend</td>
+          <td><code>AuthApplicationServiceTest.java</code></td>
+          <td>5: email duplicado, código fazenda inválido, registro OK, login senha errada, login OK.</td>
+        </tr>
+        <tr>
+          <td>Backend</td>
+          <td><code>SafraServiceTest.java</code></td>
+          <td>5: listagem ignora excluídas, criar sem talhão, criar com talhão inexistente, soft-delete OK, soft-delete em safra inexistente.</td>
+        </tr>
+        <tr>
+          <td>Backend</td>
+          <td><code>TransacaoFinanceiraServiceTest.java</code></td>
+          <td>5: resumo soma receitas/despesas/saldo, contagem por status, repasse de filtros, criar sem fazenda, soft-delete grava auditoria.</td>
+        </tr>
+        <tr>
+          <td>Frontend</td>
+          <td><code>auth.service.spec.ts</code></td>
+          <td>4: login armazena token, logout limpa, isAuthenticated, getCurrentUserId.</td>
+        </tr>
+        <tr>
+          <td>Frontend</td>
+          <td><code>financeiro.service.spec.ts</code></td>
+          <td>6: list sem filtro, list com filtros, getResumo, delete com body, create, update.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>7. Ambientes</h2>
+    <table>
+      <thead><tr><th>Componente</th><th>Versão</th></tr></thead>
+      <tbody>
+        <tr><td>JDK</td><td>17 (Temurin)</td></tr>
+        <tr><td>Node.js</td><td>20.x</td></tr>
+        <tr><td>MySQL</td><td>8.x local</td></tr>
+        <tr><td>Chrome</td><td>120+ (modo headless para os testes Jasmine)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>8. Riscos identificados</h2>
+    <ul>
+      <li>Migrações SQL não aplicadas localmente — checklist de execução incluído no <code>SafraCerta-Backend/README.md</code>.</li>
+      <li>Backend rodando uma versão "stale" enquanto frontend chama a nova API — exigir <em>reset</em> do Spring Boot em cada mudança no banco/DTO.</li>
+      <li>Race condition em <code>forkJoin</code> da tela Financeiro — coberto pelo teste <code>financeiro.service.spec.ts</code> + caso manual FIN-03.</li>
+    </ul>
+
+    <footer>
+      Safra Certa © 2026 · Pacote de Entrega — Plano de Testes.
+    </footer>
+  </main>
+  <script src="../assets/print.js" defer></script>
+</body>
+</html>

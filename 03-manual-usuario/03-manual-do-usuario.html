@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual do Usuário — Safra Certa</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <main>
+    <header class="capa">
+      <h1>Manual do Usuário</h1>
+      <p class="subtitle">Como usar o Safra Certa no dia a dia da fazenda</p>
+      <div class="meta">Versão 1.0 · Maio/2026</div>
+    </header>
+
+    <h2>Bem-vindo!</h2>
+    <p>
+      O <strong>Safra Certa</strong> é um sistema para organizar a sua fazenda em um
+      lugar só: cadastro das áreas (talhões), das safras plantadas, das atividades
+      do dia a dia, do estoque de insumos e do controle de receitas e despesas. Este
+      manual foi escrito em linguagem simples para que qualquer pessoa consiga usar,
+      mesmo sem experiência com sistemas.
+    </p>
+
+    <div class="info-box">
+      <strong>O que você vai precisar</strong>
+      Um navegador atualizado (Chrome ou Edge), o link do sistema e suas credenciais
+      de acesso. Se ainda não tiver uma conta, basta seguir o passo "1. Primeiro
+      acesso" abaixo.
+    </div>
+
+    <h2>1. Primeiro acesso</h2>
+
+    <h3>1.1 Como criar sua conta</h3>
+    <ol>
+      <li>Abra o sistema no navegador.</li>
+      <li>Clique em <strong>"Cadastrar"</strong> na tela de login.</li>
+      <li>Preencha o formulário:
+        <ul>
+          <li><strong>Nome completo</strong>.</li>
+          <li><strong>Email</strong> (use um email que você acessa de verdade).</li>
+          <li><strong>Senha</strong> (mínimo 6 caracteres).</li>
+          <li><strong>Código de acesso da fazenda</strong> — peça ao administrador da fazenda esse código.</li>
+        </ul>
+      </li>
+      <li>Clique em <strong>"Cadastrar"</strong>.</li>
+      <li>Vai aparecer uma mensagem dizendo "Cadastro recebido. Aguarde a liberação do acesso."</li>
+      <li>Avise o administrador para liberar seu acesso.</li>
+    </ol>
+
+    <p class="cap">
+      <em>Print sugerido:</em> <code>imagens/01-cadastro.png</code>
+    </p>
+
+    <h3>1.2 Como fazer login</h3>
+    <ol>
+      <li>Na tela inicial, informe seu <strong>email</strong> e <strong>senha</strong>.</li>
+      <li>Clique em <strong>"Entrar"</strong>.</li>
+      <li>Se tudo der certo, você verá a tela inicial do sistema (Home).</li>
+    </ol>
+
+    <div class="info-box warn">
+      <strong>Esqueci minha senha</strong>
+      No MVP, a recuperação de senha é feita pelo administrador: peça para ele
+      redefinir sua senha no banco.
+    </div>
+
+    <h2>2. Visão geral das telas</h2>
+    <p>
+      No menu lateral esquerdo você encontra todas as áreas do sistema. A ordem
+      recomendada para usar pela primeira vez é:
+    </p>
+
+    <ol>
+      <li><strong>Fazenda</strong> — cadastre sua propriedade.</li>
+      <li><strong>Talhão</strong> — divida a fazenda em áreas menores.</li>
+      <li><strong>Safra</strong> — registre o que está plantado em cada talhão.</li>
+      <li><strong>Atividade</strong> — registre o que foi feito (irrigação, adubação, colheita...).</li>
+      <li><strong>Estoque</strong> — controle os insumos (sementes, fertilizantes, etc.).</li>
+      <li><strong>Financeiro</strong> — registre receitas (vendas) e despesas (gastos).</li>
+      <li><strong>Dashboard</strong> — veja os números totais.</li>
+    </ol>
+
+    <h2>3. Tarefas comuns</h2>
+
+    <h3>3.1 Cadastrar uma fazenda</h3>
+    <ol>
+      <li>Clique em <strong>"Fazendas"</strong> no menu lateral.</li>
+      <li>Clique no botão <strong>"Nova Fazenda"</strong>.</li>
+      <li>Preencha o nome, o código (gerado pelo sistema ou definido por você), a localização e a área total em hectares.</li>
+      <li>Clique em <strong>"Salvar"</strong>.</li>
+    </ol>
+    <p><em>Print:</em> <code>imagens/02-fazenda.png</code></p>
+
+    <h3>3.2 Cadastrar talhões</h3>
+    <ol>
+      <li>Clique em <strong>"Talhões"</strong>.</li>
+      <li>Clique em <strong>"Novo Talhão"</strong>.</li>
+      <li>Selecione a fazenda e informe o nome do talhão, área e o tipo de cultivo principal.</li>
+      <li>Clique em <strong>"Salvar"</strong>.</li>
+    </ol>
+    <p><em>Print:</em> <code>imagens/03-talhao.png</code></p>
+
+    <h3>3.3 Cadastrar uma safra</h3>
+    <ol>
+      <li>Clique em <strong>"Safras"</strong>.</li>
+      <li>Clique em <strong>"Nova Safra"</strong>.</li>
+      <li>Preencha:
+        <ul>
+          <li><strong>Nome da safra</strong> (ex.: "Soja 2025/26").</li>
+          <li><strong>Talhão</strong> onde está plantada.</li>
+          <li><strong>Cultura</strong> (ex.: Soja, Milho, Café).</li>
+          <li><strong>Status</strong> (Plantada, Crescimento, Colheita, Finalizada).</li>
+          <li><strong>Data de plantio</strong> e, se já souber, a <strong>data de colheita prevista</strong>.</li>
+          <li><strong>Produção estimada</strong>: quanto espera colher.</li>
+        </ul>
+      </li>
+      <li>Clique em <strong>"Salvar"</strong>.</li>
+    </ol>
+    <p><em>Print:</em> <code>imagens/04-safra.png</code></p>
+
+    <h3>3.4 Registrar uma atividade agrícola</h3>
+    <ol>
+      <li>Clique em <strong>"Atividades"</strong>.</li>
+      <li>Clique em <strong>"Nova Atividade"</strong>.</li>
+      <li>Escolha o <strong>talhão</strong>, informe o <strong>tipo de operação</strong> (Plantio, Irrigação, Adubação, Colheita...), a <strong>data</strong> e uma <strong>descrição curta</strong>.</li>
+      <li>Clique em <strong>"Salvar"</strong>.</li>
+    </ol>
+    <p><em>Print:</em> <code>imagens/05-atividade.png</code></p>
+
+    <h3>3.5 Controlar o estoque de insumos</h3>
+    <p>
+      O estoque tem três áreas: <strong>Saldo Atual</strong> (quanto tem de cada
+      insumo), <strong>Entradas</strong> (quando você compra) e
+      <strong>Saídas</strong> (quando usa na lavoura).
+    </p>
+
+    <h4>Cadastrar um insumo novo</h4>
+    <ol>
+      <li>Clique em <strong>"Estoque" → "Saldo Atual"</strong>.</li>
+      <li>Clique em <strong>"Novo Insumo"</strong>.</li>
+      <li>Informe o nome, tipo (Semente, Fertilizante, Defensivo...) e unidade (kg, L, sacas...).</li>
+      <li>Salve.</li>
+    </ol>
+
+    <h4>Registrar uma entrada (compra)</h4>
+    <ol>
+      <li>Clique em <strong>"Estoque" → "Entradas"</strong>.</li>
+      <li>Clique em <strong>"Nova Entrada"</strong>.</li>
+      <li>Selecione o insumo, quantidade e data.</li>
+      <li>Salve. O saldo é atualizado automaticamente.</li>
+    </ol>
+
+    <h4>Registrar uma saída (consumo)</h4>
+    <ol>
+      <li>Clique em <strong>"Estoque" → "Saídas"</strong>.</li>
+      <li>Clique em <strong>"Nova Saída"</strong>.</li>
+      <li>Selecione o insumo e a quantidade usada. Se quiser, vincule a uma safra.</li>
+      <li>Salve. <em>Se a quantidade pedida for maior que o saldo, o sistema avisa.</em></li>
+    </ol>
+    <p><em>Print:</em> <code>imagens/06-estoque.png</code></p>
+
+    <h3>3.6 Lançar receitas e despesas</h3>
+    <ol>
+      <li>Clique em <strong>"Financeiro"</strong>.</li>
+      <li>Clique em <strong>"Novo Lançamento"</strong>.</li>
+      <li>Preencha:
+        <ul>
+          <li><strong>Tipo</strong>: Receita (entrada de dinheiro) ou Despesa (saída).</li>
+          <li><strong>Fazenda</strong>; se quiser, ligue a uma <strong>safra</strong> específica.</li>
+          <li><strong>Descrição</strong>: o que é esse lançamento (ex.: "Venda de 200 sacas de soja").</li>
+          <li><strong>Valor</strong>.</li>
+          <li><strong>Status</strong>: Pago, Pendente, Atrasado, Cancelado.</li>
+          <li><strong>Data da transação</strong> e, opcionalmente, vencimento e pagamento.</li>
+          <li><strong>Categoria</strong> (Vendas, Insumos, Combustível, etc.) e <strong>forma de pagamento</strong> (PIX, Dinheiro, Boleto...).</li>
+        </ul>
+      </li>
+      <li>Salve. Os cards no topo da tela atualizam automaticamente.</li>
+    </ol>
+    <p><em>Print:</em> <code>imagens/07-financeiro.png</code></p>
+
+    <h3>3.7 Acompanhar o dashboard</h3>
+    <p>
+      No menu, clique em <strong>"Dashboard"</strong>. Você verá:
+    </p>
+    <ul>
+      <li><strong>Total de Receitas</strong>, <strong>Total de Despesas</strong> e <strong>Saldo</strong>.</li>
+      <li>Número de safras ativas, talhões e atividades registradas.</li>
+    </ul>
+    <p><em>Print:</em> <code>imagens/08-dashboard.png</code></p>
+
+    <h3>3.8 Excluir um registro (e por que precisa de justificativa)</h3>
+    <p>
+      Algumas exclusões — em especial Safra e Financeiro — pedem que você
+      <strong>escreva uma justificativa</strong>. Isso serve para deixar registrado
+      <em>por que</em> o lançamento foi removido. O registro continua armazenado no
+      banco para auditoria, mas some das listagens.
+    </p>
+    <ol>
+      <li>Na linha do registro, clique em <strong>"Excluir"</strong>.</li>
+      <li>Escreva uma justificativa de pelo menos 5 caracteres (ex.: "Duplicado por engano").</li>
+      <li>Clique em <strong>"Confirmar"</strong>.</li>
+    </ol>
+    <p><em>Print:</em> <code>imagens/09-exclusao.png</code></p>
+
+    <h2>4. Perguntas frequentes</h2>
+
+    <h3>Esqueci a senha. E agora?</h3>
+    <p>Avise o administrador da fazenda. Ele tem acesso para redefinir sua senha.</p>
+
+    <h3>O sistema travou ou ficou em branco. O que faço?</h3>
+    <p>
+      Pressione <strong>F5</strong> para recarregar. Se persistir, feche o navegador
+      e abra de novo. Se mesmo assim não funcionar, avise o suporte com um print da
+      tela.
+    </p>
+
+    <h3>Por que vejo "Aguardando ativação" ao tentar entrar?</h3>
+    <p>
+      Sua conta foi cadastrada mas o administrador ainda não liberou. É um passo
+      manual para garantir segurança. Avise quem cuida da fazenda.</p>
+
+    <h3>Como mudar de fazenda?</h3>
+    <p>
+      Se você tem acesso a mais de uma fazenda, pode trocar pelo seletor no topo da
+      tela (quando essa funcionalidade estiver liberada para o seu usuário). No MVP,
+      cada conta é vinculada a uma fazenda principal.
+    </p>
+
+    <h3>O que acontece quando eu excluo um lançamento financeiro?</h3>
+    <p>
+      Ele some da tela, os cards atualizam, e o registro fica salvo no banco com
+      sua justificativa e a data/hora. Em caso de auditoria, é possível recuperar.
+    </p>
+
+    <h3>Posso usar pelo celular?</h3>
+    <p>
+      Sim. O sistema é responsivo e funciona em celular ou tablet. A experiência é
+      melhor em telas maiores para preencher formulários longos.
+    </p>
+
+    <h2>5. Suporte</h2>
+    <p>
+      Em caso de dúvidas ou problemas, entre em contato com o administrador da
+      sua fazenda ou abra um chamado no canal oficial de suporte definido pela
+      equipe Safra Certa.
+    </p>
+
+    <footer>
+      Safra Certa © 2026 · Manual do Usuário — Pacote de Entrega do MVP.
+    </footer>
+  </main>
+  <script src="../assets/print.js" defer></script>
+</body>
+</html>

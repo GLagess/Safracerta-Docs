@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apresentação — Safra Certa</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <style>
+    body { background: #111; margin: 0; }
+    .slide-deck { background: #111; }
+    .slide {
+      max-width: 1100px; margin: 0 auto;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      position: relative;
+    }
+    .slide h2 { color: #1b5e20; }
+    .slide .num {
+      position: absolute; bottom: 24px; left: 32px;
+      font-size: 0.85rem; color: #4a5568;
+    }
+    .slide .titulo-evento {
+      position: absolute; bottom: 24px; right: 32px;
+      font-size: 0.85rem; color: #4a5568;
+    }
+    .slide.cover .meta { margin-top: 24px; font-size: 1.1rem; opacity: 0.9; }
+  </style>
+</head>
+<body class="slide-deck">
+
+  <!-- Slide 1: Capa -->
+  <section class="slide cover" id="slide-1">
+    <h1>Safra Certa</h1>
+    <p style="font-size: 1.4rem; opacity: 0.95;">Gestão rural moderna para o pequeno e médio produtor</p>
+    <div class="meta">
+      MVP v1.0 · Maio de 2026<br/>
+      Equipe de Desenvolvimento
+    </div>
+    <span class="titulo-evento">Apresentação do MVP</span>
+  </section>
+
+  <!-- Slide 2: Problema -->
+  <section class="slide" id="slide-2">
+    <h2>O Problema</h2>
+    <ul>
+      <li>A maior parte das fazendas pequenas ainda gerencia a operação em <strong>papel</strong> ou <strong>planilhas avulsas</strong>.</li>
+      <li>Decisões importantes (compra de insumo, venda da safra, contratação) são tomadas com base em <strong>memória</strong>.</li>
+      <li>Não há rastreabilidade do <strong>quem fez o quê</strong> e <strong>quando</strong>.</li>
+      <li>Quando o produtor precisa de crédito, falta histórico organizado para apresentar.</li>
+    </ul>
+    <span class="num">2 / 12</span>
+  </section>
+
+  <!-- Slide 3: Proposta -->
+  <section class="slide" id="slide-3">
+    <h2>Nossa Proposta</h2>
+    <p style="font-size: 1.2rem;">
+      <strong>Safra Certa</strong> é um sistema web simples e rápido que centraliza, num só lugar:
+    </p>
+    <ul style="font-size: 1.1rem;">
+      <li>📍 Fazendas e talhões.</li>
+      <li>🌱 Safras (do plantio à colheita).</li>
+      <li>📋 Atividades agrícolas registradas com data.</li>
+      <li>📦 Controle de estoque de insumos.</li>
+      <li>💰 Receitas e despesas com cards de resumo.</li>
+      <li>📊 Dashboard com indicadores do negócio.</li>
+    </ul>
+    <span class="num">3 / 12</span>
+  </section>
+
+  <!-- Slide 4: Persona -->
+  <section class="slide" id="slide-4">
+    <h2>A Persona</h2>
+    <p style="font-size: 1.1rem;">
+      <strong>João, 47 anos</strong> — produtor rural com 3 talhões.
+    </p>
+    <blockquote style="font-size: 1.15rem;">
+      "Eu sei que vendi soja em fevereiro, mas não acho a nota.
+      Quando vou pegar o financiamento, o gerente quer ver meu histórico e eu não tenho nada formalizado."
+    </blockquote>
+    <p>
+      Ele precisa de algo <strong>simples</strong>, que rode no celular, que
+      não exija curso para usar e que <strong>preserve o histórico</strong>
+      mesmo quando ele apaga um lançamento errado.
+    </p>
+    <span class="num">4 / 12</span>
+  </section>
+
+  <!-- Slide 5: Funcionalidades -->
+  <section class="slide" id="slide-5">
+    <h2>Funcionalidades do MVP</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Autenticação</h3>
+        <p>Login com JWT, cadastro com ativação manual.</p>
+      </div>
+      <div class="card">
+        <h3>Fazendas e Talhões</h3>
+        <p>CRUD completo, permissões por perfil.</p>
+      </div>
+      <div class="card">
+        <h3>Safras</h3>
+        <p>Acompanhamento por status, produção estimada vs. real.</p>
+      </div>
+      <div class="card">
+        <h3>Atividades</h3>
+        <p>Registro por talhão com data e descrição.</p>
+      </div>
+      <div class="card">
+        <h3>Estoque</h3>
+        <p>Insumos, entradas, saídas, validação de saldo.</p>
+      </div>
+      <div class="card">
+        <h3>Financeiro</h3>
+        <p>Receitas e despesas com soft-delete justificado.</p>
+      </div>
+    </div>
+    <span class="num">5 / 12</span>
+  </section>
+
+  <!-- Slide 6: Arquitetura -->
+  <section class="slide" id="slide-6">
+    <h2>Arquitetura</h2>
+    <ul>
+      <li><strong>Frontend</strong>: Angular 20 SPA → roda no navegador do usuário.</li>
+      <li><strong>Backend</strong>: Spring Boot 3.5 (Java 17) → API REST stateless protegida por JWT.</li>
+      <li><strong>Banco</strong>: MySQL 8 → 25 migrações SQL versionadas em <code>db/schema/</code>.</li>
+      <li><strong>Doc API</strong>: Swagger UI automática (<code>/api/swagger-ui.html</code>).</li>
+    </ul>
+    <pre style="font-size: 0.95rem;"><code>Usuário → Angular SPA :4200 → Spring Boot :8080/api → MySQL safracerta</code></pre>
+    <p>
+      Detalhes em
+      <a href="../05-documentacao-tecnica/05-arquitetura.html">Documentação Técnica — Arquitetura</a>.
+    </p>
+    <span class="num">6 / 12</span>
+  </section>
+
+  <!-- Slide 7: Tela Login + Dashboard -->
+  <section class="slide" id="slide-7">
+    <h2>Login + Dashboard</h2>
+    <p>Acesso rápido, layout limpo, indicadores na primeira tela.</p>
+    <p style="text-align: center; margin: 32px 0;">
+      <em>Screenshot: <code>../03-manual-usuario/imagens/08-dashboard.png</code></em>
+    </p>
+    <ul>
+      <li>Tela de login com validação client e server-side.</li>
+      <li>Dashboard mostra receitas, despesas, saldo e número de registros.</li>
+    </ul>
+    <span class="num">7 / 12</span>
+  </section>
+
+  <!-- Slide 8: Safra -->
+  <section class="slide" id="slide-8">
+    <h2>Safra — CRUD + Soft-delete</h2>
+    <p>Cadastro completo com validações cruzadas (datas, status, produção).</p>
+    <ul>
+      <li>Soft-delete: ao apagar, o sistema pede justificativa (mín. 5 caracteres).</li>
+      <li>Registro continua salvo no banco com <code>excluido=1</code>, <code>excluido_por_id</code> e <code>excluido_em</code>.</li>
+      <li>Rastreabilidade exigida pelo cliente piloto.</li>
+    </ul>
+    <p style="text-align: center; margin-top: 24px;">
+      <em>Screenshot: <code>../03-manual-usuario/imagens/09-exclusao.png</code></em>
+    </p>
+    <span class="num">8 / 12</span>
+  </section>
+
+  <!-- Slide 9: Financeiro -->
+  <section class="slide" id="slide-9">
+    <h2>Financeiro — Cards + Filtros</h2>
+    <p>
+      Lançamentos de receitas e despesas, com filtros por tipo, status, fazenda e período.
+    </p>
+    <ul>
+      <li>Cards no topo mostram totais filtrados em tempo real.</li>
+      <li>Endpoint <code>/transacoes-financeiras/resumo</code> calcula totais e contagens.</li>
+      <li><code>forkJoin</code> no frontend garante consistência entre lista e cards.</li>
+    </ul>
+    <p style="text-align: center; margin-top: 16px;">
+      <em>Screenshot: <code>../03-manual-usuario/imagens/07-financeiro.png</code></em>
+    </p>
+    <span class="num">9 / 12</span>
+  </section>
+
+  <!-- Slide 10: Stack -->
+  <section class="slide" id="slide-10">
+    <h2>Stack Tecnológica</h2>
+    <table>
+      <thead>
+        <tr><th>Camada</th><th>Tecnologia</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Backend</td><td>Java 17, Spring Boot 3.5, Spring Security, JPA/Hibernate</td></tr>
+        <tr><td>Frontend</td><td>Angular 20, TypeScript 5.8, Tailwind CSS 3.4</td></tr>
+        <tr><td>Banco</td><td>MySQL 8</td></tr>
+        <tr><td>Auth</td><td>JWT (JJWT 0.12.6, BCrypt)</td></tr>
+        <tr><td>Doc API</td><td>springdoc-openapi 2.8.5 (Swagger UI)</td></tr>
+        <tr><td>Testes</td><td>JUnit 5 + Mockito · Jasmine + Karma</td></tr>
+      </tbody>
+    </table>
+    <span class="num">10 / 12</span>
+  </section>
+
+  <!-- Slide 11: Métricas -->
+  <section class="slide" id="slide-11">
+    <h2>Métricas do MVP</h2>
+    <div class="cards">
+      <div class="card destaque">
+        <h3>11 módulos</h3>
+        <p>Auth, Fazenda, Talhão, Safra, Atividade, Estoque, Financeiro, Dashboard, Perfis, Permissões, Solicitações.</p>
+      </div>
+      <div class="card destaque">
+        <h3>25 migrações SQL</h3>
+        <p>Schema versionado, evoluindo com o MVP.</p>
+      </div>
+      <div class="card destaque">
+        <h3>25 testes automatizados</h3>
+        <p>15 JUnit (backend) + 10 Jasmine (frontend) · 100% passando.</p>
+      </div>
+      <div class="card destaque">
+        <h3>25 casos manuais</h3>
+        <p>Executados, evidenciados e relatados.</p>
+      </div>
+    </div>
+    <span class="num">11 / 12</span>
+  </section>
+
+  <!-- Slide 12: Próximos passos -->
+  <section class="slide" id="slide-12">
+    <h2>Próximos Passos</h2>
+    <ul style="font-size: 1.1rem;">
+      <li>Migrar para Flyway (versionamento automático do schema).</li>
+      <li>Pipeline CI no GitHub Actions (build + testes em cada push).</li>
+      <li>Dashboard com gráfico de evolução temporal (mensal).</li>
+      <li>App mobile dedicado (PWA ou nativo).</li>
+      <li>Integração com banco para abertura de crédito a partir do histórico.</li>
+    </ul>
+    <h3 style="margin-top: 48px; text-align: center; color: #2e7d32;">Obrigado! 🌾</h3>
+    <p style="text-align: center;">
+      <a href="04-roteiro-demo.html">Roteiro da demonstração ao vivo →</a>
+    </p>
+    <span class="num">12 / 12</span>
+  </section>
+
+  <!-- Navegação por teclado -->
+  <div class="slide-nav" id="navInfo">Use ← / → para navegar · 1/12</div>
+
+  <button class="btn-pdf" onclick="window.print()">Salvar como PDF</button>
+
+  <script>
+    (function () {
+      const slides = document.querySelectorAll('.slide');
+      let current = 0;
+      const navInfo = document.getElementById('navInfo');
+
+      function goTo(idx) {
+        if (idx < 0 || idx >= slides.length) return;
+        current = idx;
+        slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        navInfo.textContent = `Use ← / → para navegar · ${idx + 1}/${slides.length}`;
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === 'Home') {
+          goTo(0);
+        } else if (e.key === 'End') {
+          goTo(slides.length - 1);
+        }
+      });
+
+      // Atualiza indicador conforme rolagem manual
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const idx = Array.prototype.indexOf.call(slides, entry.target);
+              if (idx >= 0) {
+                current = idx;
+                navInfo.textContent = `Use ← / → para navegar · ${idx + 1}/${slides.length}`;
+              }
+            }
+          });
+        },
+        { threshold: 0.5 }
+      );
+      slides.forEach((s) => observer.observe(s));
+    })();
+  </script>
+</body>
+</html>

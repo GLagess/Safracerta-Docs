@@ -1,0 +1,317 @@
+/* ============================================================
+   Safra Certa — Documentação (HTML standalone)
+   styles.css compartilhado por todos os HTMLs em SafraCerta-docs
+   ============================================================ */
+
+:root {
+  --verde-primario: #2e7d32;
+  --verde-claro: #66bb6a;
+  --verde-escuro: #1b5e20;
+  --amarelo: #fbc02d;
+  --azul: #1976d2;
+  --vermelho: #c62828;
+  --cinza-borda: #e2e8f0;
+  --cinza-fundo: #f7fafc;
+  --cinza-texto: #2d3748;
+  --cinza-texto-suave: #4a5568;
+  --branco: #ffffff;
+  --max-width: 920px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--cinza-texto);
+  background: var(--cinza-fundo);
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+main, .container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 48px 32px 96px;
+  background: var(--branco);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+
+/* -------- Capa -------- */
+.capa {
+  background: linear-gradient(135deg, var(--verde-primario), var(--verde-escuro));
+  color: var(--branco);
+  padding: 56px 32px;
+  text-align: center;
+  border-radius: 12px 12px 0 0;
+  margin: -48px -32px 32px;
+}
+.capa h1 {
+  font-size: 2.4rem;
+  margin: 0 0 8px;
+  color: var(--branco);
+  border: 0;
+}
+.capa .subtitle {
+  font-size: 1.1rem;
+  opacity: 0.92;
+  margin: 0;
+}
+.capa .meta {
+  margin-top: 24px;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+/* -------- Tipografia -------- */
+h1, h2, h3, h4 {
+  color: var(--verde-escuro);
+  margin-top: 2em;
+  margin-bottom: 0.6em;
+  line-height: 1.25;
+}
+h1 { font-size: 2rem; border-bottom: 3px solid var(--verde-primario); padding-bottom: 8px; }
+h2 { font-size: 1.5rem; border-bottom: 2px solid var(--cinza-borda); padding-bottom: 6px; }
+h3 { font-size: 1.2rem; }
+h4 { font-size: 1.05rem; color: var(--cinza-texto); }
+
+p { margin: 0 0 1em; }
+
+a { color: var(--azul); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+ul, ol { padding-left: 1.4em; }
+li { margin-bottom: 4px; }
+
+code {
+  font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+  background: #edf2f7;
+  color: #d63384;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+pre {
+  background: #1e1e1e;
+  color: #f8f8f2;
+  padding: 16px 20px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.9rem;
+}
+pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+blockquote {
+  border-left: 4px solid var(--amarelo);
+  margin: 1em 0;
+  padding: 8px 16px;
+  background: #fffdf3;
+  color: var(--cinza-texto-suave);
+}
+
+/* -------- Tabelas -------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 0.93rem;
+}
+thead {
+  background: var(--verde-primario);
+  color: var(--branco);
+}
+th, td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--cinza-borda);
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: #f8fafc; }
+tbody tr:hover { background: #f0fdf4; }
+
+/* -------- Cards e Badges -------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.card {
+  border: 1px solid var(--cinza-borda);
+  border-radius: 8px;
+  padding: 20px;
+  background: var(--branco);
+}
+.card h3 {
+  margin-top: 0;
+  color: var(--verde-primario);
+}
+.card.destaque {
+  border-left: 4px solid var(--verde-primario);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badge-success { background: #d1fae5; color: #065f46; }
+.badge-warn    { background: #fef3c7; color: #92400e; }
+.badge-error   { background: #fee2e2; color: #991b1b; }
+.badge-info    { background: #dbeafe; color: #1e40af; }
+.badge-muted   { background: #e2e8f0; color: #475569; }
+
+/* -------- Caixa de informação -------- */
+.info-box {
+  border-left: 4px solid var(--azul);
+  background: #eff6ff;
+  padding: 14px 18px;
+  margin: 1em 0;
+  border-radius: 0 8px 8px 0;
+}
+.info-box.warn   { border-color: var(--amarelo); background: #fffbeb; }
+.info-box.danger { border-color: var(--vermelho); background: #fef2f2; }
+.info-box.success{ border-color: var(--verde-primario); background: #f0fdf4; }
+.info-box strong { display: block; margin-bottom: 4px; }
+
+/* -------- Botão "Salvar como PDF" -------- */
+.btn-pdf {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  background: var(--verde-primario);
+  color: var(--branco);
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  transition: transform 0.15s, background 0.15s;
+  z-index: 1000;
+}
+.btn-pdf:hover {
+  background: var(--verde-escuro);
+  transform: translateY(-1px);
+}
+.btn-pdf::before {
+  content: "🖨️";
+  margin-right: 6px;
+}
+
+/* -------- Footer -------- */
+footer {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--cinza-borda);
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--cinza-texto-suave);
+}
+
+/* -------- Diagramas Mermaid -------- */
+.mermaid {
+  background: var(--branco);
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--cinza-borda);
+  margin: 1em 0;
+  text-align: center;
+}
+
+/* -------- Slides (usado pela apresentação) -------- */
+.slide-deck { background: #111; min-height: 100vh; }
+.slide {
+  width: 100%;
+  min-height: 100vh;
+  padding: 64px 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--branco);
+  page-break-after: always;
+}
+.slide:last-child { page-break-after: auto; }
+.slide.cover {
+  background: linear-gradient(135deg, var(--verde-primario), var(--verde-escuro));
+  color: var(--branco);
+  text-align: center;
+}
+.slide.cover h1 {
+  color: var(--branco);
+  font-size: 3rem;
+  border: 0;
+}
+.slide h2 {
+  border: 0;
+  font-size: 2rem;
+}
+.slide .footer-slide {
+  position: absolute;
+  bottom: 24px;
+  right: 32px;
+  font-size: 0.8rem;
+  color: var(--cinza-texto-suave);
+}
+.slide-nav {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.7);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  z-index: 999;
+}
+
+/* ============================================================
+   IMPRESSÃO (A4) — esconde controles e quebra páginas
+   ============================================================ */
+@media print {
+  body { background: white; font-size: 11pt; }
+  main, .container {
+    box-shadow: none;
+    border-radius: 0;
+    max-width: 100%;
+    padding: 0;
+  }
+  .capa { margin: 0 0 16pt; border-radius: 0; }
+  .btn-pdf, .slide-nav { display: none !important; }
+
+  @page {
+    size: A4;
+    margin: 18mm 14mm;
+  }
+
+  h1, h2, h3 { page-break-after: avoid; }
+  table, pre, .info-box, .card, .mermaid { page-break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #666;
+  }
+
+  /* Slides: 1 por página */
+  .slide {
+    min-height: auto;
+    page-break-after: always;
+    padding: 0 0 24pt;
+  }
+  .slide.cover { background: var(--verde-primario) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

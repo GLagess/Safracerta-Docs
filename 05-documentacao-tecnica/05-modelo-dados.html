@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modelo de Dados — Safra Certa</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+      }
+    });
+  </script>
+</head>
+<body>
+  <main>
+    <header class="capa">
+      <h1>Modelo de Dados</h1>
+      <p class="subtitle">Documentação Técnica — Safra Certa</p>
+      <div class="meta">Documento 05.2 · Versão 1.0</div>
+    </header>
+
+    <h2>1. Diagrama Entidade-Relacionamento (ER)</h2>
+    <p>
+      Diagrama simplificado das principais entidades. Foram omitidas colunas de
+      auditoria (datas de criação/atualização) para legibilidade.
+    </p>
+
+    <div class="mermaid">
+erDiagram
+  USUARIO ||--o{ FAZENDA_HAS_USUARIO : "associa-se"
+  PERFIL ||--o{ USUARIO : "categoriza"
+  FAZENDA ||--o{ FAZENDA_HAS_USUARIO : "tem"
+  FAZENDA ||--o{ TALHAO : "possui"
+  TALHAO  ||--o{ SAFRA  : "abriga"
+  SAFRA   ||--o{ ATIVIDADE_AGRICOLA : "registra"
+  FAZENDA ||--o{ TRANSACAO_FINANCEIRA : "movimenta"
+  SAFRA   ||--o{ TRANSACAO_FINANCEIRA : "vincula"
+  FAZENDA ||--o{ MOVIMENTACAO_ESTOQUE : "controla"
+  INSUMO  ||--o{ MOVIMENTACAO_ESTOQUE : "é movimentado"
+  PERFIL  ||--o{ PERFIL_HAS_PERMISSAO : "tem"
+  PERMISSAO ||--o{ PERFIL_HAS_PERMISSAO : "concede"
+
+  USUARIO {
+    bigint id PK
+    string nome
+    string email "unique"
+    string senha "BCrypt"
+    bigint perfil_id FK
+    boolean ativo
+  }
+  PERFIL {
+    bigint id PK
+    string nome
+    boolean ativo
+  }
+  FAZENDA {
+    bigint id PK
+    string nome
+    string codigo "unique"
+    decimal area_total_ha
+  }
+  TALHAO {
+    bigint id PK
+    bigint fazenda_id FK
+    string nome
+    decimal area_ha
+    string tipo_cultivo
+  }
+  SAFRA {
+    bigint id PK
+    bigint talhao_id FK
+    string nome
+    string cultura
+    string status
+    date data_plantio
+    date data_colheita_prevista
+    date data_colheita_real
+    decimal producao_estimada
+    decimal producao_real
+    boolean excluido
+    bigint excluido_por_id FK
+    string justificativa_exclusao
+    datetime excluido_em
+  }
+  ATIVIDADE_AGRICOLA {
+    bigint id PK
+    bigint talhao_id FK
+    string tipo_operacao
+    date data_atividade
+    string descricao
+  }
+  INSUMO {
+    bigint id PK
+    string nome
+    string tipo
+    string unidade
+    decimal saldo_atual
+  }
+  MOVIMENTACAO_ESTOQUE {
+    bigint id PK
+    bigint insumo_id FK
+    bigint fazenda_id FK
+    bigint safra_id FK "nullable"
+    string tipo "ENTRADA/SAIDA"
+    decimal quantidade
+    date data_movimentacao
+  }
+  TRANSACAO_FINANCEIRA {
+    bigint id PK
+    bigint fazenda_id FK
+    bigint safra_id FK "nullable"
+    string tipo "RECEITA/DESPESA"
+    decimal valor
+    string descricao
+    string forma_pagamento
+    string status "PENDENTE/PAGO/ATRASADO/CANCELADO"
+    date data_transacao
+    date data_vencimento
+    date data_pagamento
+    string categoria
+    string origem
+    string observacoes
+    boolean excluido
+    bigint excluido_por_id FK
+    string justificativa_exclusao
+    datetime excluido_em
+  }
+  PERMISSAO {
+    bigint id PK
+    string nome
+    string categoria
+  }
+  PERFIL_HAS_PERMISSAO {
+    bigint perfil_id FK
+    bigint permissao_id FK
+  }
+  FAZENDA_HAS_USUARIO {
+    bigint fazenda_id FK
+    bigint usuario_id FK
+  }
+    </div>
+
+    <h2>2. Migrações SQL versionadas</h2>
+    <p>
+      As migrações ficam em
+      <code>SafraCerta-Backend/db/schema/</code> e devem ser executadas
+      <strong>em ordem numérica</strong>. Não há ferramenta tipo Flyway/Liquibase —
+      ver justificativa em
+      <a href="05-decisoes-tecnicas.html#migracoes-manuais">Decisões Técnicas</a>.
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Nº</th><th>Arquivo</th><th>Resumo</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>00</td><td><code>00_create_database.sql</code></td><td>Cria o schema <code>safracerta</code>.</td></tr>
+        <tr><td>01</td><td><code>01_perfil.sql</code></td><td>Tabela <code>perfil</code>.</td></tr>
+        <tr><td>02</td><td><code>02_usuario.sql</code></td><td>Tabela <code>usuario</code>.</td></tr>
+        <tr><td>03</td><td><code>03_fazenda.sql</code></td><td>Tabela <code>fazenda</code>.</td></tr>
+        <tr><td>04</td><td><code>04_talhao.sql</code></td><td>Tabela <code>talhao</code>.</td></tr>
+        <tr><td>05</td><td><code>05_safra.sql</code></td><td>Tabela <code>safra</code>.</td></tr>
+        <tr><td>06</td><td><code>06_insumo.sql</code></td><td>Tabela <code>insumo</code>.</td></tr>
+        <tr><td>07</td><td><code>07_movimentacao_estoque.sql</code></td><td>Tabela <code>movimentacao_estoque</code>.</td></tr>
+        <tr><td>08</td><td><code>08_transacao_financeira.sql</code></td><td>Tabela <code>transacao_financeira</code>.</td></tr>
+        <tr><td>09</td><td><code>09_atividade_agricola.sql</code></td><td>Tabela <code>atividade_agricola</code>.</td></tr>
+        <tr><td>10</td><td><code>10_fazenda_cod_unique.sql</code></td><td>Unique em <code>fazenda.codigo</code>.</td></tr>
+        <tr><td>11</td><td><code>11_fazenda_has_usuario.sql</code></td><td>Associativa fazenda ↔ usuário.</td></tr>
+        <tr><td>12</td><td><code>12_backfill_fazenda_has_usuario.sql</code></td><td>Backfill da associativa.</td></tr>
+        <tr><td>13</td><td><code>13_safra_extras.sql</code></td><td>Nome, status, produções, datas split em <code>safra</code>.</td></tr>
+        <tr><td>14</td><td><code>14_usuario_autenticacao_ativo.sql</code></td><td>Campos <code>ativo</code> e auth no usuário.</td></tr>
+        <tr><td>15</td><td><code>15_safra_talhao_nullable.sql</code></td><td>(Histórico) <code>safra.talhao_id</code> nullable.</td></tr>
+        <tr><td>16</td><td><code>16_permissao_categoria.sql</code></td><td>Coluna <code>categoria</code> em <code>permissao</code>.</td></tr>
+        <tr><td>17</td><td><code>17_safra_soft_delete.sql</code></td><td>1ª versão do soft-delete em <code>safra</code>.</td></tr>
+        <tr><td>18</td><td><code>18_permissao.sql</code></td><td>Catálogo de permissões.</td></tr>
+        <tr><td>19</td><td><code>19_perfil_has_permissao.sql</code></td><td>Associativa perfil ↔ permissão.</td></tr>
+        <tr><td>20</td><td><code>20_safra_talhao_required.sql</code></td><td>Reverte 15: <code>talhao_id</code> volta a NOT NULL.</td></tr>
+        <tr><td>21</td><td><code>21_perfil_ativo_excluido.sql</code></td><td>Soft-delete em <code>perfil</code>.</td></tr>
+        <tr><td>22</td><td><code>22_safra_soft_delete.sql</code></td><td>Refino: <code>excluido_por_id</code>, <code>justificativa_exclusao</code>.</td></tr>
+        <tr><td>23</td><td><code>23_insumo_movimentacao_financeiro.sql</code></td><td>Ajustes em insumos e movimentações.</td></tr>
+        <tr><td>24</td><td><code>24_transacao_financeira_extras.sql</code></td><td>Expande <code>transacao_financeira</code> (descrição, status, soft-delete).</td></tr>
+        <tr><td>25</td><td><code>25_movimentacao_estoque_safra.sql</code></td><td>Vínculo opcional movimentação ↔ safra.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Convenções</h2>
+    <ul>
+      <li>Todas as PKs são <code>BIGINT</code> auto-incremento.</li>
+      <li>FKs nomeadas <code>fk_&lt;tabela_origem&gt;_&lt;tabela_destino&gt;</code>.</li>
+      <li>Datas usam <code>DATE</code> ou <code>DATETIME</code>; timezone do servidor é <code>America/Sao_Paulo</code>.</li>
+      <li>Valores monetários usam <code>DECIMAL(14,2)</code>.</li>
+      <li>Strings com tamanho fixo aproveitam <code>VARCHAR(N)</code> com o limite documentado no DTO.</li>
+      <li>Soft-delete: colunas <code>excluido</code>, <code>excluido_por_id</code>, <code>justificativa_exclusao</code>, <code>excluido_em</code>.</li>
+      <li>Índices criados para colunas frequentemente filtradas (ex.: <code>idx_transacao_fazenda_data</code>).</li>
+    </ul>
+
+    <h2>4. Volumetria estimada (MVP)</h2>
+    <p>
+      Estimativa para 1 fazenda média (referência: cliente piloto):
+    </p>
+    <ul>
+      <li>~10 talhões.</li>
+      <li>~4 safras por talhão por ano → ~40 safras/ano.</li>
+      <li>~200 atividades agrícolas/ano.</li>
+      <li>~500 movimentações de estoque/ano.</li>
+      <li>~600 transações financeiras/ano.</li>
+    </ul>
+    <p>
+      O modelo suporta facilmente esse volume em MySQL 8 com os índices atuais. Os
+      gargalos conhecidos (em ordem) seriam: relatórios de longo prazo (caso o resumo
+      financeiro em memória cresça acima de ~100 mil linhas), busca textual livre
+      (não há FULLTEXT) e join com auditoria (que hoje é resolvido pela própria
+      tabela com colunas <code>excluido_*</code>).
+    </p>
+
+    <footer>
+      Safra Certa © 2026 · Documentação técnica — Modelo de Dados.
+    </footer>
+  </main>
+  <script src="../assets/print.js" defer></script>
+</body>
+</html>

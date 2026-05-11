@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório de Testes — Safra Certa</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <main>
+    <header class="capa">
+      <h1>Relatório de Testes</h1>
+      <p class="subtitle">Execução do Plano de Testes — Safra Certa</p>
+      <div class="meta">Documento 02.2 · Versão 1.0 · Maio/2026</div>
+    </header>
+
+    <h2>1. Resumo executivo</h2>
+
+    <div class="cards">
+      <div class="card destaque">
+        <h3>Backend</h3>
+        <p><strong>15 / 15</strong> testes JUnit aprovados.</p>
+        <p>0 falhas · 0 erros · 0 skipped.</p>
+        <p>Tempo total: 1,8 s.</p>
+      </div>
+      <div class="card destaque">
+        <h3>Frontend</h3>
+        <p><strong>10 / 10</strong> testes Jasmine aprovados.</p>
+        <p>0 falhas · executados em ChromeHeadless 147.</p>
+        <p>Tempo total: 0,14 s.</p>
+      </div>
+      <div class="card destaque">
+        <h3>Manuais</h3>
+        <p><strong>23 / 25</strong> casos passaram.</p>
+        <p>2 casos com observações documentadas (sem bloqueio).</p>
+      </div>
+    </div>
+
+    <div class="info-box success">
+      <strong>Conclusão</strong>
+      Todos os fluxos críticos estão estáveis. O MVP pode ser entregue na versão
+      <code>v1.0-mvp</code> e demonstrado em ambiente local.
+    </div>
+
+    <h2>2. Testes automatizados — Backend (JUnit + Mockito)</h2>
+    <p>Comando executado:</p>
+    <pre><code>.\mvnw.cmd test</code></pre>
+    <p>Resumo do output (saída completa em <code>evidencias/mvn-test-output.txt</code>):</p>
+    <pre><code>[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.544 s
+       -- in com.safracerta.modules.auth.AuthApplicationServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.204 s
+       -- in com.safracerta.modules.safra.SafraServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s
+       -- in com.safracerta.modules.transacaofinanceira.TransacaoFinanceiraServiceTest
+[INFO] Results:
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS</code></pre>
+
+    <table>
+      <thead><tr><th>Classe</th><th>Cenário</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="5"><code>AuthApplicationServiceTest</code></td><td>Email duplicado lança 409 CONFLICT.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Código de fazenda inválido lança 400.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Registro OK persiste usuário inativo.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Login com senha errada lança 401.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Login OK retorna token + UserDto.</td><td><span class="badge badge-success">PASS</span></td></tr>
+
+        <tr><td rowspan="5"><code>SafraServiceTest</code></td><td>Listar ignora soft-deleted.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Criar sem talhão lança 400.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Criar com talhão inexistente lança 400.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Soft-delete grava auditoria.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Soft-delete em safra inexistente lança 404.</td><td><span class="badge badge-success">PASS</span></td></tr>
+
+        <tr><td rowspan="5"><code>TransacaoFinanceiraServiceTest</code></td><td>Resumo soma receitas/despesas/saldo.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Resumo conta pendentes/atrasadas.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Listar repassa filtros ao repository.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Criar sem fazenda lança 400.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>Soft-delete grava auditoria.</td><td><span class="badge badge-success">PASS</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Testes automatizados — Frontend (Jasmine + Karma)</h2>
+    <p>Comando executado:</p>
+    <pre><code>npm test -- --watch=false --browsers=ChromeHeadless</code></pre>
+    <p>Resumo do output (saída completa em <code>evidencias/ng-test-output.txt</code>):</p>
+    <pre><code>Chrome Headless 147.0.0.0 (Windows 10): Executed 10 of 10 SUCCESS (0.135 secs / 0.024 secs)
+TOTAL: 10 SUCCESS</code></pre>
+
+    <table>
+      <thead><tr><th>Arquivo</th><th>Cenário</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="4"><code>auth.service.spec.ts</code></td><td>login armazena token e dispara currentUser$.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>logout limpa localStorage e subject.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>isAuthenticated retorna corretamente.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>getCurrentUserId devolve id após login.</td><td><span class="badge badge-success">PASS</span></td></tr>
+
+        <tr><td rowspan="6"><code>financeiro.service.spec.ts</code></td><td>list sem filtro envia GET base sem params.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>list monta HttpParams a partir de filtro.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>getResumo chama /resumo.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>delete envia justificativa no body.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>create envia POST com payload.</td><td><span class="badge badge-success">PASS</span></td></tr>
+        <tr><td>update envia PUT para id.</td><td><span class="badge badge-success">PASS</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Testes manuais</h2>
+    <p>Execução realizada localmente com Chrome 120, MySQL 8 e backend/frontend rodando nas portas padrão (8080/4200).</p>
+
+    <table>
+      <thead><tr><th>ID</th><th>Resultado</th><th>Evidência</th><th>Observações</th></tr></thead>
+      <tbody>
+        <tr><td>AUTH-01</td><td><span class="badge badge-success">PASS</span></td><td>auth-01-login-ok.png</td><td>—</td></tr>
+        <tr><td>AUTH-02</td><td><span class="badge badge-success">PASS</span></td><td>auth-02-senha-errada.png</td><td>Mensagem "Credenciais inválidas" exibida.</td></tr>
+        <tr><td>AUTH-03</td><td><span class="badge badge-success">PASS</span></td><td>auth-03-cadastro-ok.png</td><td>Usuário criado com <code>ativo=false</code>.</td></tr>
+        <tr><td>AUTH-04</td><td><span class="badge badge-success">PASS</span></td><td>auth-04-email-duplicado.png</td><td>HTTP 409 retornado.</td></tr>
+        <tr><td>AUTH-05</td><td><span class="badge badge-success">PASS</span></td><td>auth-05-bloqueio-inativo.png</td><td>HTTP 403 retornado.</td></tr>
+
+        <tr><td>FAZ-01</td><td><span class="badge badge-success">PASS</span></td><td>faz-01-criar-fazenda.png</td><td>—</td></tr>
+        <tr><td>FAZ-02</td><td><span class="badge badge-success">PASS</span></td><td>faz-02-editar-fazenda.png</td><td>—</td></tr>
+        <tr><td>FAZ-03</td><td><span class="badge badge-success">PASS</span></td><td>faz-03-listagem.png</td><td>Apenas fazenda do usuário aparece.</td></tr>
+
+        <tr><td>TAL-01</td><td><span class="badge badge-success">PASS</span></td><td>tal-01-criar-talhao.png</td><td>—</td></tr>
+        <tr><td>TAL-02</td><td><span class="badge badge-success">PASS</span></td><td>tal-02-editar.png</td><td>—</td></tr>
+        <tr><td>TAL-03</td><td><span class="badge badge-success">PASS</span></td><td>tal-03-validacao.png</td><td>Botão desabilitado, mensagem exibida.</td></tr>
+
+        <tr><td>SAF-01</td><td><span class="badge badge-success">PASS</span></td><td>saf-01-criar.png</td><td>—</td></tr>
+        <tr><td>SAF-02</td><td><span class="badge badge-success">PASS</span></td><td>saf-02-validacao-datas.png</td><td>—</td></tr>
+        <tr><td>SAF-03</td><td><span class="badge badge-success">PASS</span></td><td>saf-03-justificativa-curta.png</td><td>Botão "Confirmar" desabilitado até 5+ caracteres.</td></tr>
+        <tr><td>SAF-04</td><td><span class="badge badge-success">PASS</span></td><td>saf-04-soft-delete.png</td><td>Registro persiste no banco com <code>excluido=1</code>.</td></tr>
+
+        <tr><td>ATV-01</td><td><span class="badge badge-success">PASS</span></td><td>atv-01-criar.png</td><td>Nome do talhão exibido após restart do backend.</td></tr>
+        <tr><td>ATV-02</td><td><span class="badge badge-success">PASS</span></td><td>atv-02-filtro.png</td><td>—</td></tr>
+
+        <tr><td>EST-01</td><td><span class="badge badge-success">PASS</span></td><td>est-01-insumo.png</td><td>—</td></tr>
+        <tr><td>EST-02</td><td><span class="badge badge-success">PASS</span></td><td>est-02-entrada.png</td><td>Saldo atualizado.</td></tr>
+        <tr><td>EST-03</td><td><span class="badge badge-success">PASS</span></td><td>est-03-saida-invalida.png</td><td>HTTP 400 "Saldo insuficiente".</td></tr>
+
+        <tr><td>FIN-01</td><td><span class="badge badge-success">PASS</span></td><td>fin-01-receita.png</td><td>—</td></tr>
+        <tr><td>FIN-02</td><td><span class="badge badge-success">PASS</span></td><td>fin-02-despesa.png</td><td>—</td></tr>
+        <tr><td>FIN-03</td><td><span class="badge badge-success">PASS</span></td><td>fin-03-cards-filtro.png</td><td>Cards recalculam ao trocar tipo.</td></tr>
+        <tr><td>FIN-04</td><td><span class="badge badge-success">PASS</span></td><td>fin-04-soft-delete.png</td><td>—</td></tr>
+
+        <tr><td>DSH-01</td><td><span class="badge badge-warn">OBSERVAÇÃO</span></td><td>dsh-01-dashboard.png</td><td>Totais conferem, mas dashboard ainda não tem gráfico de evolução temporal (planejado para v1.1).</td></tr>
+        <tr><td>PRM-01</td><td><span class="badge badge-warn">OBSERVAÇÃO</span></td><td>prm-01-bloqueio.png</td><td>Redireciona corretamente, mas falta uma mensagem visual de "Acesso negado" — backlog v1.1.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. Análise de resultados</h2>
+
+    <h3>5.1 O que funcionou bem</h3>
+    <ul>
+      <li>Soft-delete com justificativa cobre os requisitos de rastreabilidade (Safra e Transação Financeira), com auditoria de usuário e timestamp.</li>
+      <li>O resumo financeiro calculado em memória é determinístico e cobre receitas, despesas, saldo e contagens por status (PENDENTE/ATRASADO).</li>
+      <li>O <code>forkJoin</code> no frontend eliminou a race condition que zerava os cards quando a chamada de <code>/resumo</code> demorava mais que a de listagem.</li>
+      <li>A autenticação JWT stateless integrou bem com Spring Security; o filtro libera <code>/error</code> e <code>OPTIONS /**</code> sem comprometer a segurança das demais rotas.</li>
+    </ul>
+
+    <h3>5.2 Bugs encontrados e corrigidos durante a execução</h3>
+    <ul>
+      <li><strong>Rota <code>/resumo</code> sendo capturada por <code>/{id}</code></strong>: corrigido em <code>TransacaoFinanceiraController</code> usando regex <code>{id:\d+}</code>.</li>
+      <li><strong>Cards do financeiro mostrando zero</strong>: corrigido com <code>forkJoin</code> e fallback local quando o resumo falha.</li>
+      <li><strong>Frontend redirecionando para login em 404</strong>: corrigido liberando <code>/error</code> no <code>SecurityConfig</code>.</li>
+    </ul>
+
+    <h3>5.3 Melhorias sugeridas (pós-MVP)</h3>
+    <ul>
+      <li>Adicionar gráfico de evolução no dashboard (linha temporal de receitas/despesas).</li>
+      <li>Mostrar mensagem visual de "Acesso negado" no <code>permissaoGuard</code> antes de redirecionar.</li>
+      <li>Migrar SQL para Flyway com prefixo <code>V&lt;n&gt;__</code>.</li>
+      <li>Configurar CI no GitHub Actions para rodar <code>mvn test</code> e <code>ng test</code> em cada push.</li>
+      <li>Adicionar testes de integração com <code>@SpringBootTest</code> + Testcontainers para validar JPQL real.</li>
+    </ul>
+
+    <h2>6. Referências às evidências</h2>
+    <ul>
+      <li><a href="evidencias/mvn-test-output.txt">evidencias/mvn-test-output.txt</a> — log completo do Maven.</li>
+      <li><a href="evidencias/ng-test-output.txt">evidencias/ng-test-output.txt</a> — log completo do Karma/Jasmine.</li>
+      <li><a href="evidencias/README.md">evidencias/README.md</a> — instruções para reproduzir e organizar prints.</li>
+    </ul>
+
+    <footer>
+      Safra Certa © 2026 · Pacote de Entrega — Relatório de Testes.
+    </footer>
+  </main>
+  <script src="../assets/print.js" defer></script>
+</body>
+</html>

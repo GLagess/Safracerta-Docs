@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roteiro da Demonstração — Safra Certa</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <main>
+    <header class="capa">
+      <h1>Roteiro da Demonstração</h1>
+      <p class="subtitle">Script passo a passo da demo ao vivo</p>
+      <div class="meta">Documento 04.2 · Versão 1.0</div>
+    </header>
+
+    <h2>1. Objetivo</h2>
+    <p>
+      Apresentar, em até <strong>10 minutos</strong>, o ciclo completo de uso do
+      Safra Certa: login, cadastro de uma fazenda fictícia, criação de safra,
+      registro de atividade, controle de estoque, lançamento financeiro,
+      exclusão com justificativa e visualização no dashboard.
+    </p>
+
+    <h2>2. Pré-requisitos</h2>
+
+    <ul>
+      <li>Backend rodando em <code>http://localhost:8080</code>.</li>
+      <li>Frontend rodando em <code>http://localhost:4200</code>.</li>
+      <li>MySQL com migrações aplicadas (até a 25).</li>
+      <li>Conta de administrador já ativada para liberar usuários durante a demo.</li>
+      <li>Dados-base seed (fazenda demo + perfis padrão) carregados.</li>
+    </ul>
+
+    <h2>3. Dados pré-cadastrados sugeridos</h2>
+
+    <table>
+      <thead><tr><th>Recurso</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Email admin</td><td><code>admin@safracerta.com</code></td></tr>
+        <tr><td>Senha admin</td><td><code>admin@123</code></td></tr>
+        <tr><td>Código fazenda demo</td><td><code>FAZDEMO001</code></td></tr>
+        <tr><td>Fazenda demo</td><td>"Fazenda São João" (10 ha)</td></tr>
+        <tr><td>Talhão de exemplo</td><td>"Talhão Norte" (3 ha · Soja)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Roteiro (passo a passo)</h2>
+
+    <h3>Passo 1 — Login (1 min)</h3>
+    <ol>
+      <li>Abrir <code>http://localhost:4200/login</code>.</li>
+      <li>Mostrar a UI clean, validação inline.</li>
+      <li>Logar com <code>admin@safracerta.com</code> / <code>admin@123</code>.</li>
+      <li>Comentar: "O token JWT é armazenado no localStorage e usado em todas as chamadas seguintes."</li>
+    </ol>
+
+    <h3>Passo 2 — Cadastro rápido de novo usuário (1 min)</h3>
+    <ol>
+      <li>Abrir outra aba em <code>/cadastro</code>.</li>
+      <li>Cadastrar "João da Silva" com email novo.</li>
+      <li>Mostrar a mensagem "Cadastro recebido. Aguarde a liberação."</li>
+      <li>Voltar para a aba de admin, em <strong>Administração → Solicitações</strong>, ativar o usuário.</li>
+      <li>Comentar: "A ativação manual evita criação automática de contas e força a aprovação humana."</li>
+    </ol>
+
+    <h3>Passo 3 — Talhão + Safra (2 min)</h3>
+    <ol>
+      <li>Em <strong>Talhões</strong>, criar "Talhão Sul" (5 ha · Milho).</li>
+      <li>Em <strong>Safras</strong>, criar "Milho 2025/26" no talhão recém-criado.</li>
+      <li>Mostrar a validação de datas (colheita prevista ≥ plantio).</li>
+      <li>Salvar e ver na listagem.</li>
+    </ol>
+
+    <h3>Passo 4 — Atividade agrícola (1 min)</h3>
+    <ol>
+      <li>Em <strong>Atividades</strong>, criar "Plantio" no Talhão Sul (data de hoje).</li>
+      <li>Mostrar a coluna "Talhão" preenchida com o nome real.</li>
+    </ol>
+
+    <h3>Passo 5 — Estoque (1,5 min)</h3>
+    <ol>
+      <li>Em <strong>Estoque → Saldo Atual</strong>, cadastrar "Sementes de Milho" (kg).</li>
+      <li>Em <strong>Estoque → Entradas</strong>, registrar 200 kg.</li>
+      <li>Em <strong>Estoque → Saídas</strong>, registrar 150 kg.</li>
+      <li>Voltar em <strong>Saldo Atual</strong> e mostrar saldo = 50 kg.</li>
+      <li>Tentar uma saída de 100 kg e mostrar o erro de saldo insuficiente.</li>
+    </ol>
+
+    <h3>Passo 6 — Financeiro (2 min)</h3>
+    <ol>
+      <li>Em <strong>Financeiro</strong>, criar:
+        <ul>
+          <li>Receita: "Venda 100 sacas de soja" · R$ 18.000 · Pago · PIX.</li>
+          <li>Despesa: "Compra de fertilizante" · R$ 4.500 · Pendente.</li>
+        </ul>
+      </li>
+      <li>Mostrar os cards: Receitas R$ 18.000, Despesas R$ 4.500, Saldo R$ 13.500.</li>
+      <li>Aplicar filtro "Status = Pendente" e ver a despesa isolada.</li>
+      <li>Mostrar o filtro de período.</li>
+    </ol>
+
+    <h3>Passo 7 — Soft-delete com justificativa (1 min)</h3>
+    <ol>
+      <li>Excluir uma das transações. Mostrar o modal pedindo justificativa.</li>
+      <li>Tentar com menos de 5 caracteres → botão desabilitado.</li>
+      <li>Preencher "Lançamento duplicado" e confirmar.</li>
+      <li>Mostrar que o lançamento sumiu da grade e os cards atualizaram.</li>
+      <li>Comentar: "O registro continua no banco para auditoria, com quem apagou e por quê."</li>
+    </ol>
+
+    <h3>Passo 8 — Dashboard (30 s)</h3>
+    <ol>
+      <li>Acessar <strong>Dashboard</strong> e mostrar os totais consolidados.</li>
+      <li>Mencionar que próximas versões trarão gráfico de evolução mensal.</li>
+    </ol>
+
+    <h3>Passo 9 — Swagger e código-fonte (encerramento — 30 s)</h3>
+    <ol>
+      <li>Abrir <code>http://localhost:8080/api/swagger-ui.html</code> e mostrar a UI da API.</li>
+      <li>Mostrar rapidamente os 3 repositórios no GitHub e a tag <code>v1.0-mvp</code>.</li>
+      <li>Agradecer e abrir para perguntas.</li>
+    </ol>
+
+    <h2>5. Plano B (caso algo falhe)</h2>
+    <ul>
+      <li>Se o frontend não subir: usar Swagger UI para mostrar as APIs e os JSONs.</li>
+      <li>Se o banco não responder: ter um vídeo/print de 1 min com os mesmos passos.</li>
+      <li>Se a internet cair: o Mermaid nas docs técnicas ainda carrega cache; os HTMLs são offline-first.</li>
+    </ul>
+
+    <h2>6. Tempo total estimado</h2>
+    <p><strong>10–11 minutos</strong> de demo + 5 min para perguntas.</p>
+
+    <footer>
+      Safra Certa © 2026 · Pacote de Entrega — Roteiro da Demonstração.
+    </footer>
+  </main>
+  <script src="../assets/print.js" defer></script>
+</body>
+</html>

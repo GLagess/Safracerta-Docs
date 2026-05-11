@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safra Certa — Pacote de Entrega do MVP</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <main>
+    <header class="capa">
+      <h1>Safra Certa</h1>
+      <p class="subtitle">Pacote de Entrega do MVP — Sistema de Gestão Rural</p>
+      <div class="meta">
+        Versão 1.0 · Maio de 2026
+      </div>
+    </header>
+
+    <p>
+      Esta é a documentação oficial do MVP do <strong>Safra Certa</strong>, sistema web
+      para gestão de fazendas (talhões, safras, atividades agrícolas, estoque de insumos
+      e controle financeiro). Cada item abaixo é uma página HTML autocontida — abra no
+      navegador, leia direto ou clique em <strong>"Salvar como PDF"</strong> no canto
+      superior direito para gerar o arquivo final.
+    </p>
+
+    <h2>Entregáveis</h2>
+
+    <div class="cards">
+      <div class="card destaque">
+        <h3>1. Código-fonte do MVP</h3>
+        <p>Repositórios no GitHub, instruções de build e execução local.</p>
+        <p>
+          <a href="01-codigo-fonte/01-codigo-fonte.html">Abrir documento &rarr;</a>
+        </p>
+      </div>
+
+      <div class="card destaque">
+        <h3>2. Plano e Relatório de Testes</h3>
+        <p>Casos manuais, testes automatizados, evidências e análise.</p>
+        <p>
+          <a href="02-testes/02-plano-de-testes.html">Plano de testes &rarr;</a><br />
+          <a href="02-testes/02-relatorio-de-testes.html">Relatório de testes &rarr;</a>
+        </p>
+      </div>
+
+      <div class="card destaque">
+        <h3>3. Manual do Usuário</h3>
+        <p>Guia em linguagem leiga com os fluxos principais do sistema.</p>
+        <p>
+          <a href="03-manual-usuario/03-manual-do-usuario.html">Abrir manual &rarr;</a>
+        </p>
+      </div>
+
+      <div class="card destaque">
+        <h3>4. Apresentação e Demonstração</h3>
+        <p>Slides para apresentação e roteiro para a demo ao vivo.</p>
+        <p>
+          <a href="04-apresentacao/04-apresentacao.html">Slides &rarr;</a><br />
+          <a href="04-apresentacao/04-roteiro-demo.html">Roteiro da demo &rarr;</a>
+        </p>
+      </div>
+
+      <div class="card destaque">
+        <h3>5. Documentação Técnica</h3>
+        <p>Arquitetura, modelo de dados, stack e decisões de design.</p>
+        <p>
+          <a href="05-documentacao-tecnica/05-arquitetura.html">Arquitetura &rarr;</a><br />
+          <a href="05-documentacao-tecnica/05-modelo-dados.html">Modelo de dados &rarr;</a><br />
+          <a href="05-documentacao-tecnica/05-tecnologias.html">Tecnologias &rarr;</a><br />
+          <a href="05-documentacao-tecnica/05-decisoes-tecnicas.html">Decisões técnicas &rarr;</a>
+        </p>
+      </div>
+    </div>
+
+    <h2>Repositórios</h2>
+    <ul>
+      <li><a href="https://github.com/guibbsss/SafraCerta-Backend">SafraCerta-Backend</a> — API REST em Spring Boot 3.5 / Java 17 / MySQL.</li>
+      <li><a href="https://github.com/guibbsss/SafraCerta-frontend">SafraCerta-frontend</a> — SPA em Angular 20 / TypeScript / Tailwind.</li>
+      <li><strong>SafraCerta-docs</strong> — este pacote de documentação.</li>
+    </ul>
+
+    <div class="info-box">
+      <strong>Como gerar os PDFs</strong>
+      Abra qualquer página no Chrome ou Edge e clique em "Salvar como PDF" no canto
+      superior direito. O diálogo de impressão do navegador irá abrir já com layout A4
+      e margens ajustados. Os controles de navegação ficam ocultos no PDF.
+    </div>
+
+    <footer>
+      Safra Certa © 2026 — Equipe de desenvolvimento. Documentação versionada em
+      <code>SafraCerta-docs</code>.
+    </footer>
+  </main>
+
+  <script src="assets/print.js" defer></script>
+</body>
+</html>
